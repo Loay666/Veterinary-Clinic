@@ -13,6 +13,15 @@ module.exports = function errorHandler(err, req, res, next) { // eslint-disable-
     });
   }
 
+  // A parent row is still referenced (for example a medicine used by an invoice item).
+  if (err && err.code === 'ER_ROW_IS_REFERENCED_2') {
+    return res.status(409).json({
+      success: false,
+      message: 'This record is still referenced by other records and cannot be deleted.',
+      errors: [],
+    });
+  }
+
   // Database not reachable or misconfigured: return a helpful, non-sensitive hint.
   const dbCodes = [
     'ECONNREFUSED',

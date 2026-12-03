@@ -50,4 +50,13 @@ const updateStock = asyncHandler(async (req, res) => {
   return success(res, medicine, 'Stock quantity updated.');
 });
 
-module.exports = { list, get, create, update, remove, updateStock };
+const listMovements = asyncHandler(async (req, res) => {
+  const limit = Number(req.query.limit) || 20;
+  const movements = await service.listMovements(Number(req.params.id), limit);
+  if (!movements) {
+    throw new ApiError(404, 'Medicine not found.');
+  }
+  return success(res, movements, 'Stock movements fetched.');
+});
+
+module.exports = { list, get, create, update, remove, updateStock, listMovements };

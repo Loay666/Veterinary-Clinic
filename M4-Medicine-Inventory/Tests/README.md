@@ -6,6 +6,7 @@
 |---|---|
 | `medicines.test.js` | create/update payload validation, id param, pagination query |
 | `stock.test.js` | stock quantity rules + `stockGuard` middleware |
+| `stockMath.test.js` | signed stock-movement delta + category name normalization |
 
 Run from the repository root:
 

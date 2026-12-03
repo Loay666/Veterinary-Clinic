@@ -83,7 +83,8 @@ Dependency graph: [SHARED/Documentation/Member-Dependencies.md](SHARED/Documenta
 - **Frontend:** Medicine List (search + pagination), Add Medicine, Edit Medicine, Medicine Details,
   Stock Management — plain HTML/CSS/JS pages.
 - **Backend:** medicine CRUD, search, stock quantity update.
-- **Database:** `medicines` (`002_create_medicines.sql` + seed).
+- **Database:** normalized 3NF schema — `medicine_categories`, `medicines`, `stock_movements` and the
+  `v_medicine_stock` view (`002_create_medicines.sql` + seed).
 
 ### [M1] User & Pet Management — placeholder
 - Login, Register, User Profile, Pet List, Add/Edit Pet, Pet Details.
@@ -130,7 +131,7 @@ Open **http://localhost:5000** → it redirects to
 Checks that do not need a database:
 
 ```bash
-npm test    # 14 validation/guard tests
+npm test    # 18 validation/guard/stock-math tests
 ```
 
 M4 endpoints:
@@ -143,6 +144,7 @@ M4 endpoints:
 | PATCH | `/api/v1/medicines/:id` |
 | DELETE | `/api/v1/medicines/:id` |
 | PATCH | `/api/v1/medicines/:id/stock` with `{ "quantity": 25 }` |
+| GET | `/api/v1/medicines/:id/movements` |
 
 ---
 
@@ -217,5 +219,3 @@ See [Database-Integration/Documentation/Integration-Guide.md](Database-Integrati
 Each module also ships `Documentation/API-Contract.md`.
 
 ---
-
-

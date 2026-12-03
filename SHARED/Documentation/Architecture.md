@@ -76,9 +76,10 @@ See `Database-Integration/ERD/ERD.md` for relationships.
 
 ## 5. Scope of the current phase
 
-- **M4** is implemented end-to-end: HTML/CSS/JS pages, Express CRUD API, MySQL migration and seed,
-  and 14 unit tests.
+- **M4** is implemented end-to-end: HTML/CSS/JS pages, Express CRUD API, a normalized MySQL schema
+  (`medicine_categories`, `medicines`, `stock_movements`) and 18 unit tests.
 - **M1, M2, M3, M5** are still empty placeholders (documentation + zero-byte files).
 - Shared auth is not wired yet; M4 routes are open in local development.
-- M4 was verified with the Node test runner, the API health/validation routes and the static pages.
-  MySQL CRUD was not executed because no MySQL server was available in the build environment.
+- M4 was verified with the Node test runner, the API health/validation routes, the static pages, and a
+  full CRUD/stock run against a local MySQL-compatible server (MariaDB 11.4).
+  This machine has no MySQL Server service installed.

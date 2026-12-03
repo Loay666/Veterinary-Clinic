@@ -20,3 +20,16 @@
   color: var(--muted);
   font-size: 0.88rem;
 }
+
+.stock-change {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.stock-change-in {
+  color: var(--success);
+}
+
+.stock-change-out {
+  color: var(--danger);
+}

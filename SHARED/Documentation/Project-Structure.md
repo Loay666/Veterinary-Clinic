@@ -203,6 +203,8 @@ Veterinary-Clinic/
 │   │   │   └── medicines.routes.js                    [M4]
 │   │   ├── Services/                                  [M4]
 │   │   │   └── medicines.service.js                   [M4]
+│   │   ├── Utils/                                     [M4]
+│   │   │   └── stockMath.js                           [M4]
 │   │   └── Validation/                                [M4]
 │   │       └── medicines.validation.js                [M4]
 │   ├── Database/                                      [M4]
@@ -238,7 +240,8 @@ Veterinary-Clinic/
 │   ├── Tests/                                         [M4]
 │   │   ├── medicines.test.js                          [M4]
 │   │   ├── README.md                                  [M4]
-│   │   └── stock.test.js                              [M4]
+│   │   ├── stock.test.js                              [M4]
+│   │   └── stockMath.test.js                          [M4]
 │   └── README.md                                      [M4]
 ├── M5-Billing-Payment/                                [M5]
 │   ├── Backend/                                       [M5]
@@ -396,9 +399,9 @@ Veterinary-Clinic/
 | [M1] | 18 | 42 | 60 |
 | [M2] | 18 | 27 | 45 |
 | [M3] | 18 | 33 | 51 |
-| [M4] | 18 | 29 | 47 |
+| [M4] | 19 | 31 | 50 |
 | [M5] | 18 | 31 | 49 |
-| **Total** | **120** | **245** | **365** |
+| **Total** | **121** | **247** | **368** |
 
 ## Member folder anatomy
 

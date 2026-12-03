@@ -17,6 +17,12 @@ router.patch(
   controller.updateStock
 );
 
+router.get(
+  '/:id/movements',
+  validate(validation.idParam),
+  controller.listMovements
+);
+
 router
   .route('/:id')
   .get(validate(validation.idParam), controller.get)

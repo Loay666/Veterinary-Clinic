@@ -24,9 +24,10 @@
 | Frontend | Stock management |
 | Backend | Medicine CRUD (list, get, create, update, delete) |
 | Backend | Search by name/category |
-| Backend | Stock quantity update |
-| Database | `002_create_medicines.sql` + idempotent seed |
-| Tests | 14 validation/guard tests (Node test runner) |
+| Backend | Stock quantity update, recorded as a signed movement |
+| Backend | Stock movement history per medicine |
+| Database | Normalized 3NF schema: `medicine_categories`, `medicines`, `stock_movements` + `v_medicine_stock` view |
+| Tests | 18 validation/guard/stock-math tests (Node test runner) |
 
 ## Folder map
 
@@ -56,13 +57,14 @@ M4-Medicine-Inventory/
 │   ├── Controllers/medicines.controller.js
 │   ├── Services/medicines.service.js
 │   ├── Middleware/stockGuard.js
+│   ├── Utils/stockMath.js
 │   └── Validation/medicines.validation.js
 ├── Database/
 │   ├── Migrations/002_create_medicines.sql
 │   ├── Seeds/002_medicines.sql
 │   └── README.md
 ├── Documentation/{README.md,API-Contract.md}
-├── Tests/{medicines.test.js,stock.test.js,README.md}
+├── Tests/{medicines.test.js,stock.test.js,stockMath.test.js,README.md}
 └── README.md
 ```
 
@@ -106,7 +108,8 @@ All responses use `{ success, message, data }`.
 | GET | `/api/v1/medicines/:id` | Details |
 | PATCH | `/api/v1/medicines/:id` | Update |
 | DELETE | `/api/v1/medicines/:id` | Delete |
-| PATCH | `/api/v1/medicines/:id/stock` | Set stock quantity |
+| PATCH | `/api/v1/medicines/:id/stock` | Set stock quantity (recorded as a movement) |
+| GET | `/api/v1/medicines/:id/movements` | Stock movement history |
 
 Create body:
 
@@ -139,18 +142,36 @@ one-line change per route, without touching the service layer.
 npm test
 ```
 
-Runs `node --test` over `M4-Medicine-Inventory/Tests` (validation + stock guard). No database needed.
+Runs `node --test` over `M4-Medicine-Inventory/Tests` (validation, stock guard and stock math).
+No database needed.
+
+## Normalized database
+
+`002_create_medicines.sql` creates a 3NF schema instead of one flat table:
+
+- `medicine_categories` — one row per category (no repeated category text).
+- `medicines` — medicine facts, with `category_id` as a foreign key.
+- `stock_movements` — every stock change as a signed delta (`initial`, `adjustment`, `manual`).
+- `v_medicine_stock` — view that exposes `stock_quantity = SUM(change_qty)`.
+
+Current stock is never stored twice: setting a stock value inserts a signed movement, so the movement
+log is the single source of truth. See `Database/README.md` for the full normalization notes.
 
 ## Verification status
 
 | Check | Result |
 |---|---|
-| 14 unit tests | passed |
+| 18 unit tests | passed |
 | API boot + `/api/v1/health` | passed |
 | Validation error envelope (400) | passed |
 | Unknown route envelope (404) | passed |
-| MySQL CRUD | not executed — no MySQL server in the build environment |
+| Migration + seed on a real server | passed (MariaDB 11.4, MySQL-compatible) |
+| 16 CRUD/stock/movement integration checks | passed (create, search, update, stock, history, delete) |
+| UI add + UI stock update in a browser | passed |
 | Frontend in a browser | served as static HTML/CSS/JS (no build step) |
+
+The machine has no MySQL Server service installed; the database integration was executed against a
+portable **MariaDB 11.4** instance (same SQL dialect and the exact MySQL migration/seed files).
 
 ## Integration contract
 

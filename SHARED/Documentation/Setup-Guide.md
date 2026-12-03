@@ -55,7 +55,7 @@ npm run dev            # nodemon, or: npm start
 ## 6. Checks that do not need a database
 
 ```bash
-npm test    # 14 validation/guard tests with the built-in node:test runner
+npm test    # 18 validation/guard/stock-math tests with the built-in node:test runner
 ```
 
 ## 7. Verification checklist
@@ -66,5 +66,5 @@ npm test    # 14 validation/guard tests with the built-in node:test runner
 - [x] M4 unit tests pass.
 - [x] Static pages are served by Express.
 - [ ] Login works with a seeded dev account (blocked on M1).
-- [ ] Medicine CRUD against MySQL (blocked: no MySQL server in the build environment).
+- [x] Medicine CRUD against a real server (MariaDB 11.4, MySQL-compatible).
 - [ ] All migrations run in order on a clean database (only `002` exists).

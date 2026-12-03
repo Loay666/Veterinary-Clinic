@@ -1,6 +1,6 @@
 # Entity Relationship Diagram
 
-> [SHARED] documentation — planned relationships, not implemented SQL.
+> [SHARED] documentation — **M4 entities are implemented** (3NF); the other entities are still planned.
 
 ```mermaid
 erDiagram
@@ -16,6 +16,8 @@ erDiagram
     pets ||--o{ invoices : subject
     visits ||--o| invoices : "billed as"
     invoices ||--o{ invoice_items : contains
+    medicine_categories ||--o{ medicines : categorizes
+    medicines ||--o{ stock_movements : logs
     medicines ||--o{ invoice_items : references
     invoices ||--o{ payments : paid_by
 ```
@@ -25,7 +27,7 @@ erDiagram
 | Owner | Entities |
 |---|---|
 | M1 | users, pets |
-| M4 | medicines |
+| M4 | medicine_categories, medicines, stock_movements |
 | M2 | appointments |
 | M3 | visits, medical_records |
 | M5 | invoices, invoice_items, payments |
@@ -39,4 +41,7 @@ erDiagram
   appointment produces at most one visit.
 - Each visit has exactly one medical record holding the diagnosis and treatment.
 - Invoice totals are derived from invoice items; payments never exceed the invoice total.
-- Deleting a parent (user/pet/medicine) is restricted while dependent records exist.
+- A medicine belongs to at most one category (`category_id` is nullable).
+- A medicine's current stock is **derived** from `stock_movements` (`SUM(change_qty)`), never stored twice.
+- Deleting a medicine cascades its stock movements; a future invoice item referencing a medicine must
+  restrict deletion (`ER_ROW_IS_REFERENCED`).

@@ -7,7 +7,7 @@
 | Owner | Migration | Tables |
 |---|---|---|
 | M1 | `001_create_users_pets.sql` | users, pets |
-| M4 | `002_create_medicines.sql` | medicines |
+| M4 | `002_create_medicines.sql` | medicine_categories, medicines, stock_movements (+ `v_medicine_stock` view) |
 | M2 | `003_create_appointments.sql` | appointments |
 | M3 | `004_create_visits_medical_records.sql` | visits, medical_records |
 | M5 | `005_create_billing.sql` | invoices, invoice_items, payments |

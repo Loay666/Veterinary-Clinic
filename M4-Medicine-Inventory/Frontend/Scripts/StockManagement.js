@@ -1,4 +1,4 @@
-// [M4] Stock management page.
+// [M4] Stock management page: current stock, set stock, movement history.
 import { api } from '/SHARED/Frontend/Api/client.js';
 import { initMedicineLayout } from './layout.js';
 import { createStockBadge } from '../Components/StockBadge.js';
@@ -26,11 +26,43 @@ const feedback = document.getElementById('feedback');
 const content = document.getElementById('content');
 
 let current = null;
+let movements = [];
 
 function showFeedback(message, type) {
   feedback.innerHTML = message
     ? `<p class="alert alert-${type}">${escapeHtml(message)}</p>`
     : '';
+}
+
+function renderMovements() {
+  if (movements.length === 0) {
+    return '<p class="stock-hint">No stock movements yet.</p>';
+  }
+
+  const rows = movements
+    .map((movement) => {
+      const change = Number(movement.change_qty);
+      const sign = change > 0 ? '+' : '';
+      const kind = change > 0 ? 'in' : 'out';
+      return `
+        <tr>
+          <td>${escapeHtml(movement.created_at || '-')}</td>
+          <td class="stock-change stock-change-${kind}">${sign}${change}</td>
+          <td>${escapeHtml(movement.reason || '-')}</td>
+          <td>${escapeHtml(movement.note || '-')}</td>
+        </tr>`;
+    })
+    .join('');
+
+  return `
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Date</th><th>Change</th><th>Reason</th><th>Note</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
 }
 
 function render() {
@@ -48,9 +80,16 @@ function render() {
         </label>
         <button class="btn btn-primary" type="submit">Update stock</button>
       </form>
-    </div>`;
+      <p class="stock-hint">
+        The new quantity is saved as a signed stock movement; current stock is always the sum of movements.
+      </p>
+    </div>
+
+    <h2 class="page-title">Movement history</h2>
+    <div id="movements"></div>`;
 
   content.querySelector('#badge').append(createStockBadge(current.stock_quantity));
+  content.querySelector('#movements').innerHTML = renderMovements();
 
   content.querySelector('#stock-form').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -65,9 +104,9 @@ function render() {
     }
 
     try {
-      current = await api.patch(`/medicines/${id}/stock`, { quantity });
+      await api.patch(`/medicines/${id}/stock`, { quantity });
       showFeedback('Stock quantity updated.', 'success');
-      render();
+      await refresh();
     } catch (error) {
       showFeedback(error.message, 'error');
     }
@@ -76,12 +115,27 @@ function render() {
 
 async function load() {
   try {
-    current = await api.get(`/medicines/${id}`);
+    const [medicine, history] = await Promise.all([
+      api.get(`/medicines/${id}`),
+      api.get(`/medicines/${id}/movements`),
+    ]);
+    current = medicine;
+    movements = history;
     render();
   } catch (error) {
     subtitle.textContent = 'Medicine not found';
     showFeedback(error.message, 'error');
   }
+}
+
+async function refresh() {
+  const [medicine, history] = await Promise.all([
+    api.get(`/medicines/${id}`),
+    api.get(`/medicines/${id}/movements`),
+  ]);
+  current = medicine;
+  movements = history;
+  render();
 }
 
 load();

@@ -2,7 +2,8 @@
 
 > **Assembled schema and seed. Maintained by the integration owner, not by individual members.**
 
-No SQL content exists yet; the files are empty placeholders.
+No assembled SQL content exists yet; `schema.sql` and `seed.sql` are empty placeholders. The M4
+migration/seed inside `M4-Medicine-Inventory/Database/` are implemented.
 
 | File | Purpose |
 |---|---|
@@ -16,7 +17,8 @@ No SQL content exists yet; the files are empty placeholders.
 001 M1 -> 002 M4 -> 003 M2 -> 004 M3 -> 005 M5
 ```
 
-`002` (medicines) precedes `005` (billing) because invoice items may reference medicines.
+`002` (medicine_categories, medicines, stock_movements) precedes `005` (billing) because invoice items
+may reference medicines.
 
 ## Rules
 
