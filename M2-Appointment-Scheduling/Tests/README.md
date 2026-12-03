@@ -5,7 +5,7 @@
 | File | Scope |
 |---|---|
 | `appointments.test.js` | planned M2 tests |
-| `availability.test.js` | planned M2 tests |
+| `conflict.test.js` | planned M2 tests |
 
 Planned tooling (not installed): Jest + Supertest for backend services/routes, Vitest + Testing Library
 for frontend components.

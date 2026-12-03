@@ -1,4 +1,3 @@
-
 # Team Responsibilities
 
 > [SHARED] documentation. Update by PR when ownership changes.
@@ -7,11 +6,11 @@
 
 | Member | Module | Folder | Frontend | Backend | Database | Branch |
 |---|---|---|---|---|---|---|
-| **M1** | User & Pet Management | `M1-User-Pet-Management/` | auth, profile, dashboard, pets, users | auth, users, roles, owners, pets | roles, users, refresh_tokens, owners, pets | `feature/M1-user-pet` |
-| **M2** | Appointment & Scheduling | `M2-Appointment-Scheduling/` | 10 screens + 4 components | appointments, availability, schedules, reminders, socket events | vet_schedules, vet_time_offs, appointments, appointment_status_history | `feature/M2-appointments` |
-| **M3** | Medical Records | `M3-Medical-Records/` | 10 screens + 3 components | visits, diagnoses, treatments, prescriptions, history | visits, diagnoses, treatments, prescriptions | `feature/M3-medical-records` |
-| **M4** | Medicine & Inventory | `M4-Medicine-Inventory/` | 6 screens + 3 components | medicines, stock, expiry | medicines | `feature/M4-medicine` |
-| **M5** | Billing & Payment | `M5-Billing-Payment/` | 7 screens + 4 components | invoices, items, payments, receipts, analytics | invoices, invoice_items, payments | `feature/M5-billing` |
+| **M1** | User & Pet Management | `M1-User-Pet-Management/` | Login, Register, Profile, Pet List, Add/Edit Pet, Pet Details | authentication, user CRUD, pet CRUD | users, pets | `feature/M1-user-pet` |
+| **M2** | Appointment Management | `M2-Appointment-Scheduling/` | Appointment List, Book, Details, Cancel | appointment CRUD, booking, status, conflict prevention | appointments | `feature/M2-appointments` |
+| **M3** | Medical Records | `M3-Medical-Records/` | Medical Records, Visit List, Add Visit, Diagnosis, Treatment | visit CRUD, diagnosis & treatment management | visits, medical_records | `feature/M3-medical-records` |
+| **M4** | Medicine Management | `M4-Medicine-Inventory/` | Medicine List, Add/Edit, Details, Stock Management | medicine CRUD, stock quantity update, search | medicines | `feature/M4-medicine` |
+| **M5** | Billing Management | `M5-Billing-Payment/` | Invoice List, Create Invoice, Details, Payment History | invoice CRUD, total calculation, payment status | invoices, invoice_items, payments | `feature/M5-billing` |
 
 Replace *Member N* with real names at kickoff. Each member owns the **full vertical slice**.
 

@@ -1,4 +1,3 @@
-
 # Veterinary Clinic Management System
 
 > **Repository status: scaffolding & organization only.**
@@ -32,11 +31,11 @@ Veterinary-Clinic/
 │   ├── Documentation/           architecture, workflow, structure, dependencies
 │   └── Assets/                  shared brand assets
 │
-├── M1-User-Pet-Management/      [M1]  auth, users, roles, owners, pets
-├── M2-Appointment-Scheduling/   [M2]  appointments, availability, schedules, reminders
-├── M3-Medical-Records/          [M3]  visits, diagnoses, treatments, prescriptions
-├── M4-Medicine-Inventory/       [M4]  medicines, stock, expiry
-├── M5-Billing-Payment/          [M5]  invoices, items, payments, receipts, analytics
+├── M1-User-Pet-Management/      [M1]  authentication, users, pets
+├── M2-Appointment-Scheduling/   [M2]  appointments, booking, status, conflict prevention
+├── M3-Medical-Records/          [M3]  visits, diagnoses, treatments, medical records
+├── M4-Medicine-Inventory/       [M4]  medicines, stock, search
+├── M5-Billing-Payment/          [M5]  invoices, invoice items, payments
 │
 ├── Database-Integration/        [SHARED]  cross-module DB rules + ERD
 └── .github/                     [SHARED]  templates + CI placeholder
@@ -61,13 +60,42 @@ M#-Module/
 | Tag | Member folder | Module | Branch | Depends on |
 |---|---|---|---|---|
 | **M1** | `M1-User-Pet-Management/` | User & Pet Management | `feature/M1-user-pet` | — (foundation) |
-| **M2** | `M2-Appointment-Scheduling/` | Appointment & Scheduling | `feature/M2-appointments` | M1 |
-| **M3** | `M3-Medical-Records/` | Medical Records | `feature/M3-medical-records` | M1, M2, M4 |
-| **M4** | `M4-Medicine-Inventory/` | Medicine & Inventory | `feature/M4-medicine` | — (referenced by M3) |
-| **M5** | `M5-Billing-Payment/` | Billing & Payment | `feature/M5-billing` | M1, M2, M3 |
+| **M2** | `M2-Appointment-Scheduling/` | Appointment Management | `feature/M2-appointments` | M1 |
+| **M3** | `M3-Medical-Records/` | Medical Records | `feature/M3-medical-records` | M1, M2 |
+| **M4** | `M4-Medicine-Inventory/` | Medicine Management | `feature/M4-medicine` | — |
+| **M5** | `M5-Billing-Payment/` | Billing Management | `feature/M5-billing` | M1, M2, M3 (M4 optional) |
 
 Full ownership map: [SHARED/Documentation/Team-Responsibilities.md](SHARED/Documentation/Team-Responsibilities.md)
 Dependency graph: [SHARED/Documentation/Member-Dependencies.md](SHARED/Documentation/Member-Dependencies.md)
+
+---
+
+## Module scope
+
+### [M1] User & Pet Management
+- **Frontend:** Login, Register, User Profile, Pet List, Add / Edit Pet, Pet Details.
+- **Backend:** authentication, user CRUD, pet CRUD.
+- **Database:** `users`, `pets`.
+
+### [M2] Appointment Management
+- **Frontend:** Appointment List, Book Appointment, Appointment Details, Cancel Appointment.
+- **Backend:** appointment CRUD, booking, appointment status, basic conflict prevention.
+- **Database:** `appointments`.
+
+### [M3] Medical Records
+- **Frontend:** Medical Records, Visit List, Add Visit, Diagnosis, Treatment.
+- **Backend:** visit CRUD, diagnosis and treatment management.
+- **Database:** `visits`, `medical_records`.
+
+### [M4] Medicine Management
+- **Frontend:** Medicine List, Add / Edit Medicine, Medicine Details, Stock Management.
+- **Backend:** medicine CRUD, stock quantity update, search.
+- **Database:** `medicines`.
+
+### [M5] Billing Management
+- **Frontend:** Invoice List, Create Invoice, Invoice Details, Payment History.
+- **Backend:** invoice CRUD, total calculation, payment status.
+- **Database:** `invoices`, `invoice_items`, `payments`.
 
 ---
 

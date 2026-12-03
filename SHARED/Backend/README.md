@@ -1,4 +1,3 @@
-
 # SHARED / Backend
 
 > **Cross-module backend infrastructure. Owned jointly — changes require a reviewed PR.**
@@ -23,10 +22,13 @@ No Express code exists yet; every file here is an empty placeholder.
 ```text
 /api/v1/auth            -> M1-User-Pet-Management/Backend/Routes/auth.routes.js
 /api/v1/users           -> M1-User-Pet-Management/Backend/Routes/users.routes.js
+/api/v1/pets            -> M1-User-Pet-Management/Backend/Routes/pets.routes.js
 /api/v1/appointments    -> M2-Appointment-Scheduling/Backend/Routes/appointments.routes.js
+/api/v1/medical-records -> M3-Medical-Records/Backend/Routes/medicalRecords.routes.js
 /api/v1/visits          -> M3-Medical-Records/Backend/Routes/visits.routes.js
 /api/v1/medicines       -> M4-Medicine-Inventory/Backend/Routes/medicines.routes.js
 /api/v1/invoices        -> M5-Billing-Payment/Backend/Routes/invoices.routes.js
+/api/v1/payments        -> M5-Billing-Payment/Backend/Routes/payments.routes.js
 ```
 
 Members never edit `Routes/index.js` directly; they open a shared PR adding one mount line when their

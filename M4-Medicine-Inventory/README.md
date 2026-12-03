@@ -1,4 +1,4 @@
-# [M4] Medicine & Inventory
+# [M4] Medicine Management
 
 > **Member-owned module folder — scaffolding only.**
 > Every source file here is an **empty placeholder (0 bytes)**. No implementation code exists.
@@ -6,7 +6,7 @@
 | Field | Value |
 |---|---|
 | Member | M4 |
-| Module | Medicine & Inventory |
+| Module | Medicine Management |
 | Branch | `feature/M4-medicine` |
 | Folder | `M4-Medicine-Inventory/` |
 | Integration base | `/api/v1` (registered by `SHARED/Backend/Routes/index.js`) |
@@ -23,8 +23,7 @@ M4-Medicine-Inventory/
 │   ├── Routes/
 │   │   └── medicines.routes.js
 │   ├── Services/
-│   │   ├── medicines.service.js
-│   │   └── stock.service.js
+│   │   └── medicines.service.js
 │   └── Validation/
 │       └── medicines.validation.js
 ├── Database/
@@ -45,8 +44,6 @@ M4-Medicine-Inventory/
 │   │   └── StockBadge.jsx
 │   ├── Pages/
 │   │   ├── AddEditMedicine.jsx
-│   │   ├── ExpiryTracking.jsx
-│   │   ├── MedicineDashboard.jsx
 │   │   ├── MedicineDetails.jsx
 │   │   ├── MedicineList.jsx
 │   │   └── StockManagement.jsx
@@ -61,14 +58,12 @@ M4-Medicine-Inventory/
 
 ## Frontend
 
-All pages/components are empty placeholders. Screens owned by this member:
+Screens owned by this member (empty placeholders):
 
-- `Frontend/Pages/MedicineDashboard.jsx`
 - `Frontend/Pages/MedicineList.jsx`
 - `Frontend/Pages/AddEditMedicine.jsx`
 - `Frontend/Pages/MedicineDetails.jsx`
 - `Frontend/Pages/StockManagement.jsx`
-- `Frontend/Pages/ExpiryTracking.jsx`
 
 Module components:
 
@@ -76,8 +71,8 @@ Module components:
 - `Frontend/Components/MedicineTable.jsx`
 - `Frontend/Components/StockBadge.jsx`
 
-Styles and assets are module-scoped (`Frontend/Styles/`, `Frontend/Assets/`).
-Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/Frontend/`** and must not be copied here.
+Styles and assets are module-scoped. Global styles, the UI kit, layout and auth plumbing are
+**imported from `SHARED/Frontend/`** and must not be copied here.
 
 ## Backend
 
@@ -98,7 +93,6 @@ Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/
 | File | Purpose |
 |---|---|
 | `medicines.service.js` | services (empty placeholder) |
-| `stock.service.js` | services (empty placeholder) |
 
 **Middleware**
 
@@ -119,9 +113,11 @@ Controllers stay HTTP-only, services hold business rules and SQL, validation sch
 
 | File | Purpose |
 |---|---|
-| `Database/Migrations/002_create_medicines.sql` | schema changes owned by M4 |
-| `Database/Seeds/002_medicines.sql` | demo/seed data owned by M4 |
+| `Database/Migrations/002_create_medicines.sql` | schema for medicines |
+| `Database/Seeds/002_medicines.sql` | demo rows for medicines |
 | `Database/README.md` | table list, constraints and integration order |
+
+Tables owned by M4: **medicines**.
 
 The shared assembler lives in `SHARED/Database/`; integration rules and the global ERD live in
 `Database-Integration/`. Never edit another member's migration.
@@ -144,7 +140,7 @@ Do not report a test as passing unless it was actually run.
 | HTTP client | `SHARED/Frontend/Api/client.js` | Axios instance + interceptors |
 | Shared styles | `SHARED/Frontend/Styles/` | variables + global + layout tokens |
 | Backend shell | `SHARED/Backend/App/`, `SHARED/Backend/Routes/index.js` | Express app + route mounting |
-| Middleware | `SHARED/Backend/Middleware/` | `authenticate`, `authorize`, `validate`, upload, errors |
+| Middleware | `SHARED/Backend/Middleware/` | `authenticate`, `authorize`, `validate`, errors |
 | Utilities | `SHARED/Backend/Utils/` | response envelope, ApiError, pagination, JWT, logger |
 | DB connection | `SHARED/Backend/Config/database.js` | single mysql2 pool |
 | Schema assembler | `SHARED/Database/` | assembled schema + seed |
@@ -153,9 +149,9 @@ Changes to a shared file require a small PR reviewed by another member — never
 
 ## Integration contract
 
-**Depends on:** None directly. Referenced by M3 prescriptions (medicine_id + stock availability).
+**Depends on:** None. Medicines are referenced optionally by M5 invoice items.
 
-**Provides:** Medicines, categories, stock quantities, expiry tracking and availability checks.
+**Provides:** Medicine CRUD, search, stock quantity updates and availability.
 
 Cross-module references are documented in `Database-Integration/Documentation/Integration-Guide.md` and
 `SHARED/Documentation/Member-Dependencies.md`. Foreign keys across modules are allowed but must be declared
@@ -165,14 +161,12 @@ in this module's migration header and announced in the PR.
 
 | Method | Endpoint | Roles | Notes |
 |---|---|---|---|
-| GET | /api/v1/medicines | Authenticated | Search + filters |
+| GET | /api/v1/medicines?search= | Authenticated | Search medicines |
 | POST | /api/v1/medicines | admin, staff | Create medicine |
-| GET | /api/v1/medicines/expiring | admin, staff, vet | Expiry window |
-| GET | /api/v1/medicines/low-stock | admin, staff, vet | Below threshold |
-| GET | /api/v1/medicines/:id | Authenticated | Details |
-| PATCH | /api/v1/medicines/:id | admin, staff | Update |
-| DELETE | /api/v1/medicines/:id | admin | Deactivate |
-| POST | /api/v1/medicines/:id/stock | admin, staff | Atomic adjustment |
+| GET | /api/v1/medicines/:id | Authenticated | Medicine details |
+| PATCH | /api/v1/medicines/:id | admin, staff | Update medicine |
+| DELETE | /api/v1/medicines/:id | admin | Delete medicine |
+| PATCH | /api/v1/medicines/:id/stock | admin, staff | Update stock quantity |
 
 All responses follow the shared envelope: `{ success, message, data }` (paginated payloads use
 `{ items, pagination }`). Validation errors return `400` with a `errors` array.

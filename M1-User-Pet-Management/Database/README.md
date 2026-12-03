@@ -4,14 +4,12 @@
 
 | File | Planned content |
 |---|---|
-| `Migrations/001_create_roles_users_owners_pets.sql` | tables owned by M1 |
-| `Seeds/001_roles_users_owners_pets.sql` | demo rows for M1 |
+| `Migrations/001_create_users_pets.sql` | users, pets |
+| `Seeds/001_users_pets.sql` | demo rows for users, pets |
 
 ## Order
 
-The global migration order is `001 M1 → 002 M4 → 003 M2 → 004 M3 → 005 M5`.
-Why: prescriptions (M3) reference medicines (M4), appointments (M2) reference pets/owners (M1),
-and billing (M5) references visits/appointments.
+Global order: `001 M1 → 002 M4 → 003 M2 → 004 M3 → 005 M5`.
 
 ## Rules
 

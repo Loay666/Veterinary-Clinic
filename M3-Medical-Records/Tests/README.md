@@ -5,7 +5,7 @@
 | File | Scope |
 |---|---|
 | `visits.test.js` | planned M3 tests |
-| `prescriptions.test.js` | planned M3 tests |
+| `medicalRecords.test.js` | planned M3 tests |
 
 Planned tooling (not installed): Jest + Supertest for backend services/routes, Vitest + Testing Library
 for frontend components.

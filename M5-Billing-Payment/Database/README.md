@@ -1,17 +1,15 @@
-# M5 Database — Billing & Payment
+# M5 Database — Billing Management
 
 > Empty SQL placeholders. No schema or seed content is implemented yet.
 
 | File | Planned content |
 |---|---|
-| `Migrations/005_create_billing.sql` | tables owned by M5 |
-| `Seeds/005_billing.sql` | demo rows for M5 |
+| `Migrations/005_create_billing.sql` | invoices, invoice_items, payments |
+| `Seeds/005_billing.sql` | demo rows for invoices, invoice_items, payments |
 
 ## Order
 
-The global migration order is `001 M1 → 002 M4 → 003 M2 → 004 M3 → 005 M5`.
-Why: prescriptions (M3) reference medicines (M4), appointments (M2) reference pets/owners (M1),
-and billing (M5) references visits/appointments.
+Global order: `001 M1 → 002 M4 → 003 M2 → 004 M3 → 005 M5`.
 
 ## Rules
 

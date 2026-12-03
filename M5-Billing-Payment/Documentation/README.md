@@ -1,6 +1,6 @@
 # M5 Documentation
 
-Design and integration notes for **Billing & Payment**.
+Design and integration notes for **Billing Management**.
 
 | File | Purpose |
 |---|---|

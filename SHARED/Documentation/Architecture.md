@@ -1,4 +1,3 @@
-
 # Architecture
 
 > [SHARED] documentation — scaffolding phase.
@@ -58,10 +57,10 @@ request
 
 | Owner | Tables |
 |---|---|
-| M1 | roles, users, refresh_tokens, owners, pets |
+| M1 | users, pets |
 | M4 | medicines |
-| M2 | vet_schedules, vet_time_offs, appointments, appointment_status_history |
-| M3 | visits, diagnoses, treatments, prescriptions |
+| M2 | appointments |
+| M3 | visits, medical_records |
 | M5 | invoices, invoice_items, payments |
 | SHARED | schema_migrations (integration bookkeeping) |
 

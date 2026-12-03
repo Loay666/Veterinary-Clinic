@@ -1,4 +1,3 @@
-
 # SHARED / Database
 
 > **Assembled schema and seed. Maintained by the integration owner, not by individual members.**
@@ -17,7 +16,7 @@ No SQL content exists yet; the files are empty placeholders.
 001 M1 -> 002 M4 -> 003 M2 -> 004 M3 -> 005 M5
 ```
 
-`002` (medicines) must precede `004` (medical records) because prescriptions reference medicines.
+`002` (medicines) precedes `005` (billing) because invoice items may reference medicines.
 
 ## Rules
 

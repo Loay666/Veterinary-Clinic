@@ -1,4 +1,4 @@
-# [M5] Billing & Payment
+# [M5] Billing Management
 
 > **Member-owned module folder — scaffolding only.**
 > Every source file here is an **empty placeholder (0 bytes)**. No implementation code exists.
@@ -6,7 +6,7 @@
 | Field | Value |
 |---|---|
 | Member | M5 |
-| Module | Billing & Payment |
+| Module | Billing Management |
 | Branch | `feature/M5-billing` |
 | Folder | `M5-Billing-Payment/` |
 | Integration base | `/api/v1` (registered by `SHARED/Backend/Routes/index.js`) |
@@ -17,17 +17,14 @@
 M5-Billing-Payment/
 ├── Backend/
 │   ├── Controllers/
-│   │   ├── billing.controller.js
 │   │   ├── invoices.controller.js
 │   │   └── payments.controller.js
 │   ├── Middleware/
 │   │   └── invoiceAccess.js
 │   ├── Routes/
-│   │   ├── billing.routes.js
 │   │   ├── invoices.routes.js
 │   │   └── payments.routes.js
 │   ├── Services/
-│   │   ├── billing.service.js
 │   │   ├── invoices.service.js
 │   │   └── payments.service.js
 │   └── Validation/
@@ -48,16 +45,12 @@ M5-Billing-Payment/
 │   ├── Components/
 │   │   ├── InvoiceForm.jsx
 │   │   ├── InvoiceTable.jsx
-│   │   ├── PaymentForm.jsx
-│   │   └── ReceiptCard.jsx
+│   │   └── PaymentTable.jsx
 │   ├── Pages/
-│   │   ├── BillingDashboard.jsx
 │   │   ├── CreateInvoice.jsx
 │   │   ├── InvoiceDetails.jsx
 │   │   ├── InvoiceList.jsx
-│   │   ├── PaymentHistory.jsx
-│   │   ├── PaymentManagement.jsx
-│   │   └── Receipt.jsx
+│   │   └── PaymentHistory.jsx
 │   └── Styles/
 │       └── billing.css
 ├── Tests/
@@ -69,25 +62,21 @@ M5-Billing-Payment/
 
 ## Frontend
 
-All pages/components are empty placeholders. Screens owned by this member:
+Screens owned by this member (empty placeholders):
 
-- `Frontend/Pages/BillingDashboard.jsx`
 - `Frontend/Pages/InvoiceList.jsx`
 - `Frontend/Pages/CreateInvoice.jsx`
 - `Frontend/Pages/InvoiceDetails.jsx`
-- `Frontend/Pages/PaymentManagement.jsx`
 - `Frontend/Pages/PaymentHistory.jsx`
-- `Frontend/Pages/Receipt.jsx`
 
 Module components:
 
 - `Frontend/Components/InvoiceForm.jsx`
 - `Frontend/Components/InvoiceTable.jsx`
-- `Frontend/Components/PaymentForm.jsx`
-- `Frontend/Components/ReceiptCard.jsx`
+- `Frontend/Components/PaymentTable.jsx`
 
-Styles and assets are module-scoped (`Frontend/Styles/`, `Frontend/Assets/`).
-Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/Frontend/`** and must not be copied here.
+Styles and assets are module-scoped. Global styles, the UI kit, layout and auth plumbing are
+**imported from `SHARED/Frontend/`** and must not be copied here.
 
 ## Backend
 
@@ -97,7 +86,6 @@ Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/
 |---|---|
 | `invoices.routes.js` | routes (empty placeholder) |
 | `payments.routes.js` | routes (empty placeholder) |
-| `billing.routes.js` | routes (empty placeholder) |
 
 **Controllers**
 
@@ -105,7 +93,6 @@ Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/
 |---|---|
 | `invoices.controller.js` | controllers (empty placeholder) |
 | `payments.controller.js` | controllers (empty placeholder) |
-| `billing.controller.js` | controllers (empty placeholder) |
 
 **Services**
 
@@ -113,7 +100,6 @@ Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/
 |---|---|
 | `invoices.service.js` | services (empty placeholder) |
 | `payments.service.js` | services (empty placeholder) |
-| `billing.service.js` | services (empty placeholder) |
 
 **Middleware**
 
@@ -135,9 +121,11 @@ Controllers stay HTTP-only, services hold business rules and SQL, validation sch
 
 | File | Purpose |
 |---|---|
-| `Database/Migrations/005_create_billing.sql` | schema changes owned by M5 |
-| `Database/Seeds/005_billing.sql` | demo/seed data owned by M5 |
+| `Database/Migrations/005_create_billing.sql` | schema for invoices, invoice_items, payments |
+| `Database/Seeds/005_billing.sql` | demo rows for invoices, invoice_items, payments |
 | `Database/README.md` | table list, constraints and integration order |
+
+Tables owned by M5: **invoices, invoice_items, payments**.
 
 The shared assembler lives in `SHARED/Database/`; integration rules and the global ERD live in
 `Database-Integration/`. Never edit another member's migration.
@@ -160,7 +148,7 @@ Do not report a test as passing unless it was actually run.
 | HTTP client | `SHARED/Frontend/Api/client.js` | Axios instance + interceptors |
 | Shared styles | `SHARED/Frontend/Styles/` | variables + global + layout tokens |
 | Backend shell | `SHARED/Backend/App/`, `SHARED/Backend/Routes/index.js` | Express app + route mounting |
-| Middleware | `SHARED/Backend/Middleware/` | `authenticate`, `authorize`, `validate`, upload, errors |
+| Middleware | `SHARED/Backend/Middleware/` | `authenticate`, `authorize`, `validate`, errors |
 | Utilities | `SHARED/Backend/Utils/` | response envelope, ApiError, pagination, JWT, logger |
 | DB connection | `SHARED/Backend/Config/database.js` | single mysql2 pool |
 | Schema assembler | `SHARED/Database/` | assembled schema + seed |
@@ -169,9 +157,9 @@ Changes to a shared file require a small PR reviewed by another member — never
 
 ## Integration contract
 
-**Depends on:** M1 (owners, pets), M2 (appointments), M3 (visits as billable references).
+**Depends on:** M1 (users/pets), M2 (appointments) and M3 (visits).
 
-**Provides:** Invoices, invoice items, totals, payments, payment status, receipts and analytics.
+**Provides:** Invoices, invoice items, server-side totals, payments and payment status.
 
 Cross-module references are documented in `Database-Integration/Documentation/Integration-Guide.md` and
 `SHARED/Documentation/Member-Dependencies.md`. Foreign keys across modules are allowed but must be declared
@@ -181,17 +169,12 @@ in this module's migration header and announced in the PR.
 
 | Method | Endpoint | Roles | Notes |
 |---|---|---|---|
-| GET | /api/v1/invoices | admin, staff | List + filters |
+| GET | /api/v1/invoices | admin, staff | List invoices |
 | POST | /api/v1/invoices | admin, staff | Create invoice + items |
-| GET | /api/v1/invoices/:id | Authenticated (scoped) | Invoice + items + payments |
-| PATCH | /api/v1/invoices/:id | admin, staff | Status / discount / tax |
-| POST | /api/v1/invoices/:id/items | admin, staff | Add item |
-| DELETE | /api/v1/invoices/:id/items/:itemId | admin, staff | Remove item |
-| GET | /api/v1/invoices/:id/receipt | Authenticated (scoped) | Printable receipt |
-| GET | /api/v1/payments | admin, staff | List payments |
+| GET | /api/v1/invoices/:id | Authenticated (scoped) | Invoice details |
+| PATCH | /api/v1/invoices/:id | admin, staff | Update invoice |
+| GET | /api/v1/payments | admin, staff | Payment history |
 | POST | /api/v1/payments | admin, staff | Record payment |
-| GET | /api/v1/payments/:id | admin, staff, owner (self) | Payment details |
-| GET | /api/v1/billing/analytics | admin | Revenue summary |
 
 All responses follow the shared envelope: `{ success, message, data }` (paginated payloads use
 `{ items, pagination }`). Validation errors return `400` with a `errors` array.

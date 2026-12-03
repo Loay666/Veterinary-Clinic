@@ -1,6 +1,6 @@
 # M4 Documentation
 
-Design and integration notes for **Medicine & Inventory**.
+Design and integration notes for **Medicine Management**.
 
 | File | Purpose |
 |---|---|

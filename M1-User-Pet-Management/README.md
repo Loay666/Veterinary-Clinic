@@ -18,32 +18,27 @@ M1-User-Pet-Management/
 ├── Backend/
 │   ├── Controllers/
 │   │   ├── auth.controller.js
-│   │   ├── owners.controller.js
 │   │   ├── pets.controller.js
 │   │   └── users.controller.js
 │   ├── Middleware/
-│   │   └── ownerScope.js
+│   │   └── petAccess.js
 │   ├── Routes/
 │   │   ├── auth.routes.js
-│   │   ├── owners.routes.js
 │   │   ├── pets.routes.js
-│   │   ├── roles.routes.js
 │   │   └── users.routes.js
 │   ├── Services/
 │   │   ├── auth.service.js
-│   │   ├── owners.service.js
 │   │   ├── pets.service.js
 │   │   └── users.service.js
 │   └── Validation/
 │       ├── auth.validation.js
-│       ├── owners.validation.js
 │       ├── pets.validation.js
 │       └── users.validation.js
 ├── Database/
 │   ├── Migrations/
-│   │   └── 001_create_roles_users_owners_pets.sql
+│   │   └── 001_create_users_pets.sql
 │   ├── Seeds/
-│   │   └── 001_roles_users_owners_pets.sql
+│   │   └── 001_users_pets.sql
 │   └── README.md
 ├── Documentation/
 │   ├── API-Contract.md
@@ -55,24 +50,17 @@ M1-User-Pet-Management/
 │   │   ├── LoginForm.jsx
 │   │   ├── PetCard.jsx
 │   │   ├── PetForm.jsx
-│   │   ├── RegisterForm.jsx
-│   │   ├── RoleTable.jsx
-│   │   └── UserTable.jsx
+│   │   └── RegisterForm.jsx
 │   ├── Pages/
 │   │   ├── Login.jsx
-│   │   ├── OwnerDashboard.jsx
 │   │   ├── PetDetails.jsx
 │   │   ├── PetFormPage.jsx
 │   │   ├── PetList.jsx
 │   │   ├── Profile.jsx
-│   │   ├── Register.jsx
-│   │   ├── RoleManagement.jsx
-│   │   ├── Settings.jsx
-│   │   └── UserManagement.jsx
+│   │   └── Register.jsx
 │   └── Styles/
 │       ├── auth.css
-│       ├── pets.css
-│       └── users.css
+│       └── pets.css
 ├── Tests/
 │   ├── auth.test.js
 │   ├── pets.test.js
@@ -83,18 +71,14 @@ M1-User-Pet-Management/
 
 ## Frontend
 
-All pages/components are empty placeholders. Screens owned by this member:
+Screens owned by this member (empty placeholders):
 
 - `Frontend/Pages/Login.jsx`
 - `Frontend/Pages/Register.jsx`
 - `Frontend/Pages/Profile.jsx`
-- `Frontend/Pages/Settings.jsx`
-- `Frontend/Pages/OwnerDashboard.jsx`
 - `Frontend/Pages/PetList.jsx`
 - `Frontend/Pages/PetFormPage.jsx`
 - `Frontend/Pages/PetDetails.jsx`
-- `Frontend/Pages/UserManagement.jsx`
-- `Frontend/Pages/RoleManagement.jsx`
 
 Module components:
 
@@ -102,11 +86,9 @@ Module components:
 - `Frontend/Components/RegisterForm.jsx`
 - `Frontend/Components/PetCard.jsx`
 - `Frontend/Components/PetForm.jsx`
-- `Frontend/Components/UserTable.jsx`
-- `Frontend/Components/RoleTable.jsx`
 
-Styles and assets are module-scoped (`Frontend/Styles/`, `Frontend/Assets/`).
-Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/Frontend/`** and must not be copied here.
+Styles and assets are module-scoped. Global styles, the UI kit, layout and auth plumbing are
+**imported from `SHARED/Frontend/`** and must not be copied here.
 
 ## Backend
 
@@ -116,8 +98,6 @@ Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/
 |---|---|
 | `auth.routes.js` | routes (empty placeholder) |
 | `users.routes.js` | routes (empty placeholder) |
-| `roles.routes.js` | routes (empty placeholder) |
-| `owners.routes.js` | routes (empty placeholder) |
 | `pets.routes.js` | routes (empty placeholder) |
 
 **Controllers**
@@ -126,7 +106,6 @@ Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/
 |---|---|
 | `auth.controller.js` | controllers (empty placeholder) |
 | `users.controller.js` | controllers (empty placeholder) |
-| `owners.controller.js` | controllers (empty placeholder) |
 | `pets.controller.js` | controllers (empty placeholder) |
 
 **Services**
@@ -135,14 +114,13 @@ Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/
 |---|---|
 | `auth.service.js` | services (empty placeholder) |
 | `users.service.js` | services (empty placeholder) |
-| `owners.service.js` | services (empty placeholder) |
 | `pets.service.js` | services (empty placeholder) |
 
 **Middleware**
 
 | File | Purpose |
 |---|---|
-| `ownerScope.js` | middleware (empty placeholder) |
+| `petAccess.js` | middleware (empty placeholder) |
 
 **Validation**
 
@@ -150,7 +128,6 @@ Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/
 |---|---|
 | `auth.validation.js` | validation (empty placeholder) |
 | `users.validation.js` | validation (empty placeholder) |
-| `owners.validation.js` | validation (empty placeholder) |
 | `pets.validation.js` | validation (empty placeholder) |
 
 Every module route is mounted by the shared router owner in `SHARED/Backend/Routes/index.js`.
@@ -160,9 +137,11 @@ Controllers stay HTTP-only, services hold business rules and SQL, validation sch
 
 | File | Purpose |
 |---|---|
-| `Database/Migrations/001_create_roles_users_owners_pets.sql` | schema changes owned by M1 |
-| `Database/Seeds/001_roles_users_owners_pets.sql` | demo/seed data owned by M1 |
+| `Database/Migrations/001_create_users_pets.sql` | schema for users, pets |
+| `Database/Seeds/001_users_pets.sql` | demo rows for users, pets |
 | `Database/README.md` | table list, constraints and integration order |
+
+Tables owned by M1: **users, pets**.
 
 The shared assembler lives in `SHARED/Database/`; integration rules and the global ERD live in
 `Database-Integration/`. Never edit another member's migration.
@@ -186,7 +165,7 @@ Do not report a test as passing unless it was actually run.
 | HTTP client | `SHARED/Frontend/Api/client.js` | Axios instance + interceptors |
 | Shared styles | `SHARED/Frontend/Styles/` | variables + global + layout tokens |
 | Backend shell | `SHARED/Backend/App/`, `SHARED/Backend/Routes/index.js` | Express app + route mounting |
-| Middleware | `SHARED/Backend/Middleware/` | `authenticate`, `authorize`, `validate`, upload, errors |
+| Middleware | `SHARED/Backend/Middleware/` | `authenticate`, `authorize`, `validate`, errors |
 | Utilities | `SHARED/Backend/Utils/` | response envelope, ApiError, pagination, JWT, logger |
 | DB connection | `SHARED/Backend/Config/database.js` | single mysql2 pool |
 | Schema assembler | `SHARED/Database/` | assembled schema + seed |
@@ -195,9 +174,9 @@ Changes to a shared file require a small PR reviewed by another member — never
 
 ## Integration contract
 
-**Depends on:** None. M1 is the foundation module — every other module depends on its users, roles, owners and pets.
+**Depends on:** None. M1 is the foundation module — M2, M3 and M5 depend on its users and pets.
 
-**Provides:** Authentication (JWT + refresh), RBAC roles, users, owners, pets and pet image upload.
+**Provides:** Authentication (JWT), user CRUD and pet CRUD.
 
 Cross-module references are documented in `Database-Integration/Documentation/Integration-Guide.md` and
 `SHARED/Documentation/Member-Dependencies.md`. Foreign keys across modules are allowed but must be declared
@@ -207,28 +186,21 @@ in this module's migration header and announced in the PR.
 
 | Method | Endpoint | Roles | Notes |
 |---|---|---|---|
-| POST | /api/v1/auth/register | Public | Owner self-registration |
-| POST | /api/v1/auth/login | Public | Access + refresh tokens |
-| POST | /api/v1/auth/refresh | Public (refresh token) | Rotate refresh token |
-| POST | /api/v1/auth/logout | Authenticated | Revoke refresh token |
-| GET | /api/v1/auth/me | Authenticated | Current user + role |
-| GET | /api/v1/users | admin | Paginated users |
-| POST | /api/v1/users | admin | Create staff / vet / admin |
+| POST | /api/v1/auth/register | Public | Register an account |
+| POST | /api/v1/auth/login | Public | Access token |
+| POST | /api/v1/auth/refresh | Public (refresh token) | Refresh the session |
+| POST | /api/v1/auth/logout | Authenticated | End the session |
+| GET | /api/v1/auth/me | Authenticated | Current user profile |
+| GET | /api/v1/users | admin | List users |
+| POST | /api/v1/users | admin | Create user |
 | GET | /api/v1/users/:id | admin | User details |
 | PATCH | /api/v1/users/:id | admin | Update user |
-| DELETE | /api/v1/users/:id | admin | Deactivate user |
-| GET | /api/v1/roles | admin | List roles |
-| GET | /api/v1/owners | admin, staff, vet | Search owners |
-| POST | /api/v1/owners | admin, staff | Create owner |
-| GET | /api/v1/owners/:id | admin, staff, vet, owner (self) | Owner + pets |
-| PATCH | /api/v1/owners/:id | admin, staff | Update owner |
-| DELETE | /api/v1/owners/:id | admin | Delete owner (no pets) |
+| DELETE | /api/v1/users/:id | admin | Delete user |
 | GET | /api/v1/pets | Authenticated (owner = own pets) | List pets |
 | POST | /api/v1/pets | owner, staff, admin | Create pet |
 | GET | /api/v1/pets/:id | Authenticated (scoped) | Pet details |
 | PATCH | /api/v1/pets/:id | owner, staff, admin (scoped) | Update pet |
 | DELETE | /api/v1/pets/:id | staff, admin | Delete pet |
-| POST | /api/v1/pets/:id/photo | owner, staff, admin (scoped) | Image upload |
 
 All responses follow the shared envelope: `{ success, message, data }` (paginated payloads use
 `{ items, pagination }`). Validation errors return `400` with a `errors` array.

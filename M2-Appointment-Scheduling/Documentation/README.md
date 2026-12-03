@@ -1,6 +1,6 @@
 # M2 Documentation
 
-Design and integration notes for **Appointment & Scheduling**.
+Design and integration notes for **Appointment Management**.
 
 | File | Purpose |
 |---|---|

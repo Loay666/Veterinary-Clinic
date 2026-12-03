@@ -18,26 +18,22 @@ M3-Medical-Records/
 ├── Backend/
 │   ├── Controllers/
 │   │   ├── medicalRecords.controller.js
-│   │   ├── prescriptions.controller.js
 │   │   └── visits.controller.js
 │   ├── Middleware/
 │   │   └── recordAccess.js
 │   ├── Routes/
 │   │   ├── medicalRecords.routes.js
-│   │   ├── prescriptions.routes.js
 │   │   └── visits.routes.js
 │   ├── Services/
 │   │   ├── medicalRecords.service.js
-│   │   ├── prescriptions.service.js
 │   │   └── visits.service.js
 │   └── Validation/
-│       ├── prescriptions.validation.js
 │       └── visits.validation.js
 ├── Database/
 │   ├── Migrations/
-│   │   └── 004_create_medical_records.sql
+│   │   └── 004_create_visits_medical_records.sql
 │   ├── Seeds/
-│   │   └── 004_medical_records.sql
+│   │   └── 004_visits_medical_records.sql
 │   └── README.md
 ├── Documentation/
 │   ├── API-Contract.md
@@ -46,24 +42,20 @@ M3-Medical-Records/
 │   ├── Assets/
 │   │   └── .gitkeep
 │   ├── Components/
-│   │   ├── PrescriptionForm.jsx
+│   │   ├── DiagnosisForm.jsx
+│   │   ├── TreatmentForm.jsx
 │   │   ├── VisitForm.jsx
 │   │   └── VisitTable.jsx
 │   ├── Pages/
-│   │   ├── CreatePrescription.jsx
-│   │   ├── CreateVisit.jsx
+│   │   ├── AddVisit.jsx
 │   │   ├── Diagnosis.jsx
-│   │   ├── MedicalRecordsDashboard.jsx
-│   │   ├── PetMedicalHistory.jsx
-│   │   ├── PrescriptionDetails.jsx
-│   │   ├── PrescriptionList.jsx
+│   │   ├── MedicalRecords.jsx
 │   │   ├── Treatment.jsx
-│   │   ├── VisitDetails.jsx
 │   │   └── VisitList.jsx
 │   └── Styles/
 │       └── medical-records.css
 ├── Tests/
-│   ├── prescriptions.test.js
+│   ├── medicalRecords.test.js
 │   ├── README.md
 │   └── visits.test.js
 └── README.md
@@ -71,27 +63,23 @@ M3-Medical-Records/
 
 ## Frontend
 
-All pages/components are empty placeholders. Screens owned by this member:
+Screens owned by this member (empty placeholders):
 
-- `Frontend/Pages/MedicalRecordsDashboard.jsx`
-- `Frontend/Pages/PetMedicalHistory.jsx`
+- `Frontend/Pages/MedicalRecords.jsx`
 - `Frontend/Pages/VisitList.jsx`
-- `Frontend/Pages/CreateVisit.jsx`
-- `Frontend/Pages/VisitDetails.jsx`
+- `Frontend/Pages/AddVisit.jsx`
 - `Frontend/Pages/Diagnosis.jsx`
 - `Frontend/Pages/Treatment.jsx`
-- `Frontend/Pages/PrescriptionList.jsx`
-- `Frontend/Pages/CreatePrescription.jsx`
-- `Frontend/Pages/PrescriptionDetails.jsx`
 
 Module components:
 
 - `Frontend/Components/VisitForm.jsx`
 - `Frontend/Components/VisitTable.jsx`
-- `Frontend/Components/PrescriptionForm.jsx`
+- `Frontend/Components/DiagnosisForm.jsx`
+- `Frontend/Components/TreatmentForm.jsx`
 
-Styles and assets are module-scoped (`Frontend/Styles/`, `Frontend/Assets/`).
-Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/Frontend/`** and must not be copied here.
+Styles and assets are module-scoped. Global styles, the UI kit, layout and auth plumbing are
+**imported from `SHARED/Frontend/`** and must not be copied here.
 
 ## Backend
 
@@ -100,7 +88,6 @@ Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/
 | File | Purpose |
 |---|---|
 | `visits.routes.js` | routes (empty placeholder) |
-| `prescriptions.routes.js` | routes (empty placeholder) |
 | `medicalRecords.routes.js` | routes (empty placeholder) |
 
 **Controllers**
@@ -108,7 +95,6 @@ Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/
 | File | Purpose |
 |---|---|
 | `visits.controller.js` | controllers (empty placeholder) |
-| `prescriptions.controller.js` | controllers (empty placeholder) |
 | `medicalRecords.controller.js` | controllers (empty placeholder) |
 
 **Services**
@@ -116,7 +102,6 @@ Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/
 | File | Purpose |
 |---|---|
 | `visits.service.js` | services (empty placeholder) |
-| `prescriptions.service.js` | services (empty placeholder) |
 | `medicalRecords.service.js` | services (empty placeholder) |
 
 **Middleware**
@@ -130,7 +115,6 @@ Global styles, the UI kit, layout and auth plumbing are **imported from `SHARED/
 | File | Purpose |
 |---|---|
 | `visits.validation.js` | validation (empty placeholder) |
-| `prescriptions.validation.js` | validation (empty placeholder) |
 
 Every module route is mounted by the shared router owner in `SHARED/Backend/Routes/index.js`.
 Controllers stay HTTP-only, services hold business rules and SQL, validation schemas live under `Validation/`.
@@ -139,9 +123,11 @@ Controllers stay HTTP-only, services hold business rules and SQL, validation sch
 
 | File | Purpose |
 |---|---|
-| `Database/Migrations/004_create_medical_records.sql` | schema changes owned by M3 |
-| `Database/Seeds/004_medical_records.sql` | demo/seed data owned by M3 |
+| `Database/Migrations/004_create_visits_medical_records.sql` | schema for visits, medical_records |
+| `Database/Seeds/004_visits_medical_records.sql` | demo rows for visits, medical_records |
 | `Database/README.md` | table list, constraints and integration order |
+
+Tables owned by M3: **visits, medical_records**.
 
 The shared assembler lives in `SHARED/Database/`; integration rules and the global ERD live in
 `Database-Integration/`. Never edit another member's migration.
@@ -149,7 +135,7 @@ The shared assembler lives in `SHARED/Database/`; integration rules and the glob
 ## Tests
 
 - `Tests/visits.test.js`
-- `Tests/prescriptions.test.js`
+- `Tests/medicalRecords.test.js`
 
 Planned tools: Jest + Supertest (backend). Tests are written and executed by this member only.
 Do not report a test as passing unless it was actually run.
@@ -164,7 +150,7 @@ Do not report a test as passing unless it was actually run.
 | HTTP client | `SHARED/Frontend/Api/client.js` | Axios instance + interceptors |
 | Shared styles | `SHARED/Frontend/Styles/` | variables + global + layout tokens |
 | Backend shell | `SHARED/Backend/App/`, `SHARED/Backend/Routes/index.js` | Express app + route mounting |
-| Middleware | `SHARED/Backend/Middleware/` | `authenticate`, `authorize`, `validate`, upload, errors |
+| Middleware | `SHARED/Backend/Middleware/` | `authenticate`, `authorize`, `validate`, errors |
 | Utilities | `SHARED/Backend/Utils/` | response envelope, ApiError, pagination, JWT, logger |
 | DB connection | `SHARED/Backend/Config/database.js` | single mysql2 pool |
 | Schema assembler | `SHARED/Database/` | assembled schema + seed |
@@ -173,9 +159,9 @@ Changes to a shared file require a small PR reviewed by another member — never
 
 ## Integration contract
 
-**Depends on:** M1 (pets), M2 (appointments), M4 (medicines for prescriptions).
+**Depends on:** M1 (pets) and M2 (appointments).
 
-**Provides:** Visits, diagnoses, treatments, prescriptions and per-pet medical history.
+**Provides:** Visits, diagnoses, treatments and the medical record of each pet.
 
 Cross-module references are documented in `Database-Integration/Documentation/Integration-Guide.md` and
 `SHARED/Documentation/Member-Dependencies.md`. Foreign keys across modules are allowed but must be declared
@@ -185,19 +171,13 @@ in this module's migration header and announced in the PR.
 
 | Method | Endpoint | Roles | Notes |
 |---|---|---|---|
-| GET | /api/v1/medical-records/dashboard | admin, staff, vet | Counters |
-| GET | /api/v1/medical-records/pets/:petId/history | Authenticated (scoped) | Aggregated history |
+| GET | /api/v1/medical-records | admin, staff, vet | List medical records |
+| GET | /api/v1/medical-records/pets/:petId | Authenticated (scoped) | Pet medical record |
 | GET | /api/v1/visits | admin, staff, vet | List visits |
-| POST | /api/v1/visits | vet | Create visit |
-| GET | /api/v1/visits/:id | Authenticated (scoped) | Visit + diagnoses + treatments |
-| PATCH | /api/v1/visits/:id | vet | Update notes |
-| POST | /api/v1/visits/:id/diagnoses | vet | Add diagnosis |
-| POST | /api/v1/visits/:id/treatments | vet | Add treatment |
-| POST | /api/v1/visits/:id/documents | vet, staff | Document upload |
-| GET | /api/v1/prescriptions | admin, staff, vet | List prescriptions |
-| POST | /api/v1/prescriptions | vet | Create (checks M4 stock) |
-| GET | /api/v1/prescriptions/:id | Authenticated (scoped) | Details + medicine |
-| PATCH | /api/v1/prescriptions/:id | vet | Update |
+| POST | /api/v1/visits | vet | Add visit |
+| GET | /api/v1/visits/:id | Authenticated (scoped) | Visit details |
+| PATCH | /api/v1/visits/:id | vet | Update visit |
+| PATCH | /api/v1/visits/:id/medical-record | vet | Save diagnosis and treatment |
 
 All responses follow the shared envelope: `{ success, message, data }` (paginated payloads use
 `{ items, pagination }`). Validation errors return `400` with a `errors` array.

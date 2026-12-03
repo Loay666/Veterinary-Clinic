@@ -1,17 +1,15 @@
-# M2 Database — Appointment & Scheduling
+# M2 Database — Appointment Management
 
 > Empty SQL placeholders. No schema or seed content is implemented yet.
 
 | File | Planned content |
 |---|---|
-| `Migrations/003_create_appointments.sql` | tables owned by M2 |
-| `Seeds/003_appointments.sql` | demo rows for M2 |
+| `Migrations/003_create_appointments.sql` | appointments |
+| `Seeds/003_appointments.sql` | demo rows for appointments |
 
 ## Order
 
-The global migration order is `001 M1 → 002 M4 → 003 M2 → 004 M3 → 005 M5`.
-Why: prescriptions (M3) reference medicines (M4), appointments (M2) reference pets/owners (M1),
-and billing (M5) references visits/appointments.
+Global order: `001 M1 → 002 M4 → 003 M2 → 004 M3 → 005 M5`.
 
 ## Rules
 
