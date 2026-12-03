@@ -1,27 +1,26 @@
+
 ---
 name: Module task
-about: Track a task owned by one module member
-title: '[TASK] '
+about: A scoped task for one member
+title: "[M#] "
 labels: task
-assignees: ''
 ---
 
-## Owner
+## Member / module
 
-- [ ] M1
-- [ ] M2
-- [ ] M3
-- [ ] M4
-- [ ] M5
+## Task
 
-## Task description
+## Files expected to change (inside the member folder)
+
+## Dependencies
+
+- Depends on:
+- Blocks:
 
 ## Definition of done
 
-- [ ] Frontend done (pages/components tagged with my module)
-- [ ] Backend done (routes/controllers/services)
-- [ ] Database done (migrations/seeds)
-- [ ] Tests added and executed
-- [ ] Docs updated
-
-## Notes / dependencies on other modules
+- [ ] Implementation inside the member folder only
+- [ ] Shared code reused
+- [ ] Migration/seed updated if needed
+- [ ] Tests executed
+- [ ] Docs/API contract updated

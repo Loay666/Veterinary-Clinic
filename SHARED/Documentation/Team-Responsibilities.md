@@ -1,0 +1,56 @@
+
+# Team Responsibilities
+
+> [SHARED] documentation. Update by PR when ownership changes.
+
+## 1. Ownership matrix
+
+| Member | Module | Folder | Frontend | Backend | Database | Branch |
+|---|---|---|---|---|---|---|
+| **M1** | User & Pet Management | `M1-User-Pet-Management/` | auth, profile, dashboard, pets, users | auth, users, roles, owners, pets | roles, users, refresh_tokens, owners, pets | `feature/M1-user-pet` |
+| **M2** | Appointment & Scheduling | `M2-Appointment-Scheduling/` | 10 screens + 4 components | appointments, availability, schedules, reminders, socket events | vet_schedules, vet_time_offs, appointments, appointment_status_history | `feature/M2-appointments` |
+| **M3** | Medical Records | `M3-Medical-Records/` | 10 screens + 3 components | visits, diagnoses, treatments, prescriptions, history | visits, diagnoses, treatments, prescriptions | `feature/M3-medical-records` |
+| **M4** | Medicine & Inventory | `M4-Medicine-Inventory/` | 6 screens + 3 components | medicines, stock, expiry | medicines | `feature/M4-medicine` |
+| **M5** | Billing & Payment | `M5-Billing-Payment/` | 7 screens + 4 components | invoices, items, payments, receipts, analytics | invoices, invoice_items, payments | `feature/M5-billing` |
+
+Replace *Member N* with real names at kickoff. Each member owns the **full vertical slice**.
+
+## 2. Per-member folder content
+
+Every module folder contains:
+
+```text
+Frontend/{Pages,Components,Styles,Assets}
+Backend/{Routes,Controllers,Services,Middleware,Validation}
+Database/{Migrations,Seeds}
+Documentation/{README.md,API-Contract.md}
+Tests/
+README.md
+```
+
+The module `README.md` lists every file, planned endpoints, dependencies and shared imports.
+
+## 3. Shared ownership [SHARED]
+
+| Area | Paths |
+|---|---|
+| Root docs/scaffolding | `README.md`, `CONTRIBUTING.md`, `LICENSE`, `.gitignore`, `.env.example` |
+| GitHub config | `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE/*`, `.github/workflows/ci.yml` |
+| Frontend shell | `SHARED/Frontend/App/*`, `Config/*`, `Auth/*`, `Layout/*`, `UI/*`, `Api/*`, `Context/*`, `Hooks/*`, `Socket/*`, `Styles/*`, `Utils/*`, `Assets/*` |
+| Backend shell | `SHARED/Backend/App/*`, `Routes/index.js`, `Config/*`, `Middleware/*`, `Utils/*`, `Uploads/*` |
+| Database assembly | `SHARED/Database/schema.sql`, `seed.sql`, `Seeds/000_reset.sql` |
+| Integration | `Database-Integration/**` |
+| Docs | `SHARED/Documentation/**` |
+
+Initial author during kickoff: **M1** (repository owner). Afterwards any member may submit a small
+reviewed shared PR.
+
+## 4. Coordination rules
+
+1. **One folder per member.** No file of member X lives in member Y's folder.
+2. **No duplication of shared code.** Need a helper used by two modules? It belongs to `SHARED`.
+3. **Contract before code.** Announce endpoint or payload changes to dependent members.
+4. **Database boundaries.** Only the owner edits their migration/seed; cross-module FKs are declared
+   in the migration header and recorded in `Database-Integration/`.
+5. **Weekly integration.** Merge `develop` into your feature branch, then run the full stack locally.
+6. **Shared PRs.** Small, justified, reviewed by another member.

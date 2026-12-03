@@ -1,6 +1,7 @@
+
 # [SHARED] CI workflow — placeholder for the implementation phase.
-# The repository currently contains no application code or dependencies,
-# so this workflow only validates that the repository is checked out correctly.
+# There is no application code or dependency yet, so this workflow only verifies
+# that the member-oriented scaffolding and its documentation are present.
 # Replace the placeholder steps with lint/test/build jobs once package.json files exist.
 name: CI (placeholder)
 
@@ -18,14 +19,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify required documentation exists
+      - name: Verify member folders and documentation
         run: |
           test -f README.md
           test -f CONTRIBUTING.md
-          test -f docs/Project-Structure.md
-          test -f docs/Team-Responsibilities.md
-          test -f docs/Git-Workflow.md
-          echo "Scaffolding documentation is present."
+          test -f SHARED/Documentation/Project-Structure.md
+          test -f SHARED/Documentation/Team-Responsibilities.md
+          test -f SHARED/Documentation/Git-Workflow.md
+          test -f Database-Integration/ERD/ERD.md
+          for m in M1-User-Pet-Management M2-Appointment-Scheduling M3-Medical-Records M4-Medicine-Inventory M5-Billing-Payment; do
+            test -f "$m/README.md"
+          done
+          echo "Member-oriented scaffolding is present."
 
       - name: Implementation jobs
         run: echo "Enable lint/test/build after the implementation phase starts."

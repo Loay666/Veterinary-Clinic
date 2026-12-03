@@ -1,156 +1,162 @@
+
 # Veterinary Clinic Management System
 
 > **Repository status: scaffolding & organization only.**
-> This repository currently contains **documentation, directory structure and empty placeholders**.
-> It contains **no application code, no dependencies, no build configuration and no database schema**.
-> Five developers will implement the system in parallel from these boundaries.
+> This repository contains **documentation, a member-oriented directory structure and empty placeholders**.
+> It contains **no application code, no SQL, no dependencies, no build configuration and no database**.
+> The five modules are implemented in a later phase by their owners.
 
-University graduation project: a full-stack **Veterinary Clinic Management System**.
-Technology stack is **planned and documented**, not implemented in this repository yet.
-
----
-
-## Ownership legend
-
-Every folder and placeholder file belongs to exactly one owner:
-
-| Tag | Owner | Module |
-|---|---|---|
-| `[M1]` | Member 1 | User & Pet Management |
-| `[M2]` | Member 2 | Appointment & Scheduling |
-| `[M3]` | Member 3 | Medical Records |
-| `[M4]` | Member 4 | Medicine & Inventory |
-| `[M5]` | Member 5 | Billing & Payment |
-| `[SHARED]` | All members | Repository-wide infrastructure and documentation — changes need review by another member |
-
-The complete, file-by-file ownership map is in **[docs/Project-Structure.md](docs/Project-Structure.md)**.
-Placeholder files are intentionally **empty**; the ownership is recorded in the documentation, so no member needs to guess.
+University graduation project — a full-stack **Veterinary Clinic Management System**.
+Planned stack: React + Vite (JavaScript/JSX), Node.js + Express, MySQL.
 
 ---
 
-## Planned technology stack (documented only)
+## Core principle: one folder per member
 
-| Layer | Planned technology |
-|---|---|
-| Frontend | React, Vite, JavaScript (JSX), React Router, Axios |
-| Backend | Node.js, Express.js, JavaScript, REST APIs, JWT, bcrypt, Socket.IO |
-| Database | MySQL, mysql2 |
-| Tooling | Git, GitHub, npm, Postman, ESLint, Prettier, Jest/Vitest |
-
-> Nothing above is installed or configured in this repository yet. The team adds `package.json`,
-> configs, dependencies and source code in a later implementation phase.
-
----
-
-## Repository map (summary)
+The repository is **member-oriented, not layer-oriented**. Each member owns one complete vertical
+slice (frontend + backend + database + tests + docs) inside a single top-level folder.
+Nothing from another member's module is stored inside it.
 
 ```text
 Veterinary-Clinic/
-├── frontend/     React + Vite structure — pages/components placeholders per member
-├── backend/      Express structure — routes/controllers/services placeholders per member
-├── database/     migrations + seeds placeholders per member
-├── docs/         project structure, team responsibilities, git workflow
-├── .github/      issue templates, PR template, CI placeholder
 ├── README.md
 ├── CONTRIBUTING.md
 ├── LICENSE
+├── .env.example
 ├── .gitignore
-└── .env.example
+│
+├── SHARED/                      [SHARED]  cross-module infrastructure (read-only for members)
+│   ├── Frontend/                app shell, auth plumbing, UI kit, layout, styles, HTTP client
+│   ├── Backend/                 Express app, route registry, middleware, utils, DB pool
+│   ├── Database/                assembled schema + seed + reset
+│   ├── Documentation/           architecture, workflow, structure, dependencies
+│   └── Assets/                  shared brand assets
+│
+├── M1-User-Pet-Management/      [M1]  auth, users, roles, owners, pets
+├── M2-Appointment-Scheduling/   [M2]  appointments, availability, schedules, reminders
+├── M3-Medical-Records/          [M3]  visits, diagnoses, treatments, prescriptions
+├── M4-Medicine-Inventory/       [M4]  medicines, stock, expiry
+├── M5-Billing-Payment/          [M5]  invoices, items, payments, receipts, analytics
+│
+├── Database-Integration/        [SHARED]  cross-module DB rules + ERD
+└── .github/                     [SHARED]  templates + CI placeholder
 ```
 
-Full tree with tags: [docs/Project-Structure.md](docs/Project-Structure.md)
+Every member folder has the **same shape**:
+
+```text
+M#-Module/
+├── Frontend/{Pages,Components,Styles,Assets}
+├── Backend/{Routes,Controllers,Services,Middleware,Validation}
+├── Database/{Migrations,Seeds}
+├── Documentation/
+├── Tests/
+└── README.md
+```
 
 ---
 
-## Modules
+## Team matrix
 
-### [M1] User & Pet Management
-Frontend: shared layout, login, register, profile, settings, owner dashboard, pet list, add/edit pet, pet details, user management, role management.
-Backend: authentication, password hashing, JWT/session management, refresh tokens, RBAC, user/owner/pet management APIs, image upload.
-Database: User, Owner, Pet, Roles.
+| Tag | Member folder | Module | Branch | Depends on |
+|---|---|---|---|---|
+| **M1** | `M1-User-Pet-Management/` | User & Pet Management | `feature/M1-user-pet` | — (foundation) |
+| **M2** | `M2-Appointment-Scheduling/` | Appointment & Scheduling | `feature/M2-appointments` | M1 |
+| **M3** | `M3-Medical-Records/` | Medical Records | `feature/M3-medical-records` | M1, M2, M4 |
+| **M4** | `M4-Medicine-Inventory/` | Medicine & Inventory | `feature/M4-medicine` | — (referenced by M3) |
+| **M5** | `M5-Billing-Payment/` | Billing & Payment | `feature/M5-billing` | M1, M2, M3 |
 
-### [M2] Appointment & Scheduling
-Frontend: appointment dashboard, calendar, booking, available slots, details, my appointments, rescheduling, vet schedule, appointment management, staff scheduling.
-Backend: appointment CRUD & booking, availability checking, conflict prevention, scheduling logic, reschedule/cancel, filtering & pagination, WebSocket notifications, background reminders.
-Database: Appointment, Vet Schedule, Availability, Appointment Status.
-
-### [M3] Medical Records
-Frontend: medical records dashboard, pet medical history, visits, diagnosis, treatment, prescriptions.
-Backend: visits, medical records, prescriptions, diagnosis & treatment management, medical history queries, document upload.
-Database: Visit, Diagnosis, Treatment, Prescription.
-
-### [M4] Medicine & Inventory
-Frontend: medicine dashboard, list, add/edit, details, stock management, expiry tracking.
-Backend: medicine CRUD, stock management, search & filtering, pagination, expiry tracking, availability.
-Database: Medicine, Categories, Stock Quantity, Expiry Date.
-
-### [M5] Billing & Payment
-Frontend: billing dashboard, invoice list, create invoice, invoice details, payment management, payment history, receipt.
-Backend: invoice APIs & CRUD, subtotal/total calculation, payment processing & status, receipt generation, billing analytics.
-Database: Invoice, InvoiceItem, Payment.
+Full ownership map: [SHARED/Documentation/Team-Responsibilities.md](SHARED/Documentation/Team-Responsibilities.md)
+Dependency graph: [SHARED/Documentation/Member-Dependencies.md](SHARED/Documentation/Member-Dependencies.md)
 
 ---
 
-## Team & ownership matrix
+## What is inside a member folder
 
-| Member | Module | Frontend | Backend | Database | Branch |
-|---|---|---|---|---|---|
-| M1 | User & Pet Management | Assigned | Assigned | Assigned | `feature/M1-user-pet` |
-| M2 | Appointment & Scheduling | Assigned | Assigned | Assigned | `feature/M2-appointments` |
-| M3 | Medical Records | Assigned | Assigned | Assigned | `feature/M3-medical-records` |
-| M4 | Medicine & Inventory | Assigned | Assigned | Assigned | `feature/M4-medicine` |
-| M5 | Billing & Payment | Assigned | Assigned | Assigned | `feature/M5-billing` |
+| Section | Contents |
+|---|---|
+| `Frontend/Pages/` | every screen assigned to the member (empty `.jsx` placeholder) |
+| `Frontend/Components/` | module-specific components (empty placeholders) |
+| `Frontend/Styles/` | module-scoped CSS files |
+| `Frontend/Assets/` | module images/icons (placeholder `.gitkeep`) |
+| `Backend/Routes/` | Express routers for the module paths |
+| `Backend/Controllers/` | HTTP layer placeholders |
+| `Backend/Services/` | business logic + SQL placeholders |
+| `Backend/Middleware/` | module-specific guards (ownership/scope checks) |
+| `Backend/Validation/` | request schemas |
+| `Database/Migrations/` | the member's numbered migration |
+| `Database/Seeds/` | the member's seed file |
+| `Documentation/` | module design notes + API contract |
+| `Tests/` | member test placeholders |
+| `README.md` | module overview, folder map, integration requirements |
 
-Details: [docs/Team-Responsibilities.md](docs/Team-Responsibilities.md)
-
----
-
-## What is included / not included
-
-**Included**
-
-- Complete directory structure for frontend, backend, database, docs, tests, assets.
-- Empty placeholder files with clear names for every page, module, test and SQL step.
-- Ownership documentation for every path.
-- Repository files: README, CONTRIBUTING, LICENSE (MIT), `.gitignore`, `.env.example`, issue/PR templates, CI placeholder.
-- Git branches for the agreed workflow.
-
-**Not included (by design)**
-
-- Application code, React components, Express routes/controllers/services.
-- SQL schema, migrations or seed data.
-- `package.json`, installed dependencies, build output.
-- Any running frontend or backend.
+**Shared code is never copied into a member folder.** Auth plumbing, UI kit, layout, Express shell,
+middleware, DB pool and schema assembler all live under `SHARED/`.
 
 ---
 
-## Implementation kickoff checklist (for the team)
+## SHARED ownership
 
-When the implementation phase is approved:
+| Area | Path | Contents |
+|---|---|---|
+| Frontend shell | `SHARED/Frontend/App/`, `Config/` | `App.jsx`, `main.jsx`, Vite entry |
+| Auth plumbing | `SHARED/Frontend/Auth/` | context, `useAuth`, protected/role routes |
+| UI kit & layout | `SHARED/Frontend/UI/`, `Layout/` | reusable components, navbar/sidebar |
+| HTTP & realtime | `SHARED/Frontend/Api/`, `Socket/` | Axios client, Socket.IO connection |
+| Shared styles | `SHARED/Frontend/Styles/` | design tokens, global layout |
+| Backend shell | `SHARED/Backend/App/`, `Routes/index.js` | Express app + route registry |
+| Middleware & utils | `SHARED/Backend/Middleware/`, `Utils/` | auth, RBAC, validation, errors, response, JWT |
+| DB connection | `SHARED/Backend/Config/database.js` | single mysql2 pool |
+| Schema assembler | `SHARED/Database/` | `schema.sql`, `seed.sql`, reset seed |
+| Integration docs | `SHARED/Documentation/`, `Database-Integration/` | architecture, workflow, structure, ERD |
 
-1. Read `docs/Project-Structure.md` and `docs/Team-Responsibilities.md`.
-2. M1 initialises `frontend/package.json` (Vite + React) and `backend/package.json` (Express) — shared setup, reviewed by the team.
-3. Copy `.env.example` files to `.env` locally; never commit `.env`.
-4. Each member fills **only** their tagged files.
-5. Add tests inside the placeholder test files, then enable the CI workflow.
-6. Open PRs into `develop`; never commit directly to `main`.
+Changes to `SHARED/` require a small PR reviewed by another member. A member may **read/import**
+shared files at any time but must not edit them directly.
+
+---
+
+## Database integration
+
+- Migration order: **001 M1 → 002 M4 → 003 M2 → 004 M3 → 005 M5**.
+- Each member owns exactly one migration and one seed file inside their folder.
+- The assembled `SHARED/Database/schema.sql` is maintained by the integrator after merges.
+- Cross-module foreign keys, the ERD and review rules live in `Database-Integration/`.
+
+See [Database-Integration/Documentation/Integration-Guide.md](Database-Integration/Documentation/Integration-Guide.md).
+
+---
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [docs/Project-Structure.md](docs/Project-Structure.md) | complete tree + ownership tag for every folder/file |
-| [docs/Team-Responsibilities.md](docs/Team-Responsibilities.md) | member matrix, per-module file map, shared ownership |
-| [docs/Git-Workflow.md](docs/Git-Workflow.md) | branches, PR rules, protection settings |
+| [SHARED/Documentation/Project-Structure.md](SHARED/Documentation/Project-Structure.md) | full tree with an ownership tag on every path |
+| [SHARED/Documentation/Team-Responsibilities.md](SHARED/Documentation/Team-Responsibilities.md) | member matrix, per-folder ownership, shared files |
+| [SHARED/Documentation/Architecture.md](SHARED/Documentation/Architecture.md) | member-oriented architecture and request flow |
+| [SHARED/Documentation/Member-Dependencies.md](SHARED/Documentation/Member-Dependencies.md) | who depends on whom, integration order |
+| [SHARED/Documentation/Git-Workflow.md](SHARED/Documentation/Git-Workflow.md) | branches, PR rules, protection |
+| [SHARED/Documentation/Setup-Guide.md](SHARED/Documentation/Setup-Guide.md) | planned setup steps (not runnable yet) |
+| [SHARED/Documentation/API-Conventions.md](SHARED/Documentation/API-Conventions.md) | envelope, status codes, pagination, roles |
+| [Database-Integration/ERD/ERD.md](Database-Integration/ERD/ERD.md) | entity relationship diagram |
+
+Each module also ships `Documentation/API-Contract.md` with its planned endpoints.
 
 ---
 
-## License
+## Explicitly not included (current phase)
 
-MIT — see [LICENSE](LICENSE).
+- Application code, React components, Express handlers, services.
+- SQL schema, migrations with content, seed data.
+- `package.json`, installed dependencies, lockfiles, build output.
+- Running frontend/backend and test execution.
+
+Empty placeholders intentionally keep ownership visible without inventing implementation.
 
 ---
 
 ## ملخص بالعربية
 
-هذا المستودع مخصص **لهيكلة المشروع فقط**: مجلدات وملفات Placeholder فارغة مع توثيق كامل لملكية كل ملف. لا يحتوي على كود تطبيقي أو تبعيات أو قاعدة بيانات. كل عضو مسؤول عن موديوله كاملًا (واجهة + مخدم + قاعدة بيانات)، والشجرة الكاملة مع وسوم الملكية موجودة في `docs/Project-Structure.md`، وسير العمل في `docs/Git-Workflow.md`.
+المستودع منظّم **حسب الأعضاء** لا حسب الطبقات: لكل عضو مجلد مستقل يحتوي واجهته ومخدمه وقاعدة
+بياناته واختباراته وتوثيقه، مع مجلد `SHARED` للبنية المشتركة (التوثيق، المصادقة، الواجهة العامة،
+الاتصال بقاعدة البيانات)، ومجلد `Database-Integration` لقواعد التكامل والـERD. جميع ملفات الكود
+والـSQL فارغة (Placeholders)، ولا توجد تبعيات أو تشغيل — هذه مرحلة هيكلة وتوثيق فقط.

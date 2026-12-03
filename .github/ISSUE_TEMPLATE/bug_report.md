@@ -1,9 +1,9 @@
+
 ---
 name: Bug report
-about: Report a defect in the Veterinary Clinic System
-title: '[BUG] '
+about: Report a defect in a module
+title: "[BUG][M#] "
 labels: bug
-assignees: ''
 ---
 
 ## Module
@@ -15,23 +15,21 @@ assignees: ''
 - [ ] M5 Billing
 - [ ] SHARED
 
-## Describe the bug
-
-A clear description of what is wrong.
+## Description
 
 ## Steps to reproduce
 
 1.
 2.
-3.
 
-## Expected behaviour
-
-## Actual behaviour
+## Expected vs actual
 
 ## Environment
 
-- Browser / Node version:
 - Branch:
+- Browser / Node version:
+- Database state:
 
-## Additional context
+## Evidence
+
+<!-- Logs, screenshots, request/response. Remove secrets. -->

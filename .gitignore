@@ -1,3 +1,4 @@
+
 # Dependencies
 node_modules/
 .pnp
@@ -26,8 +27,8 @@ coverage/
 .nyc_output/
 
 # Uploads (user-generated files)
-backend/uploads/*
-!backend/uploads/.gitkeep
+SHARED/Backend/Uploads/*
+!SHARED/Backend/Uploads/.gitkeep
 
 # Editor / OS
 .vscode/
