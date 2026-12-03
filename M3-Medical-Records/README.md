@@ -1,6 +1,6 @@
 # [M3] Medical Records
 
-> **Member-owned module folder — scaffolding only.**
+> **Member-owned module folder — scaffolding only (HTML/CSS/JS).**
 > Every source file here is an **empty placeholder (0 bytes)**. No implementation code exists.
 
 | Field | Value |
@@ -42,16 +42,22 @@ M3-Medical-Records/
 │   ├── Assets/
 │   │   └── .gitkeep
 │   ├── Components/
-│   │   ├── DiagnosisForm.jsx
-│   │   ├── TreatmentForm.jsx
-│   │   ├── VisitForm.jsx
-│   │   └── VisitTable.jsx
+│   │   ├── DiagnosisForm.js
+│   │   ├── TreatmentForm.js
+│   │   ├── VisitForm.js
+│   │   └── VisitTable.js
 │   ├── Pages/
-│   │   ├── AddVisit.jsx
-│   │   ├── Diagnosis.jsx
-│   │   ├── MedicalRecords.jsx
-│   │   ├── Treatment.jsx
-│   │   └── VisitList.jsx
+│   │   ├── AddVisit.html
+│   │   ├── Diagnosis.html
+│   │   ├── MedicalRecords.html
+│   │   ├── Treatment.html
+│   │   └── VisitList.html
+│   ├── Scripts/
+│   │   ├── AddVisit.js
+│   │   ├── Diagnosis.js
+│   │   ├── MedicalRecords.js
+│   │   ├── Treatment.js
+│   │   └── VisitList.js
 │   └── Styles/
 │       └── medical-records.css
 ├── Tests/
@@ -61,60 +67,48 @@ M3-Medical-Records/
 └── README.md
 ```
 
-## Frontend
+## Frontend (HTML + CSS + JS only)
 
-Screens owned by this member (empty placeholders):
+Screens owned by this member (empty `.html` placeholders):
 
-- `Frontend/Pages/MedicalRecords.jsx`
-- `Frontend/Pages/VisitList.jsx`
-- `Frontend/Pages/AddVisit.jsx`
-- `Frontend/Pages/Diagnosis.jsx`
-- `Frontend/Pages/Treatment.jsx`
+- `Frontend/Pages/MedicalRecords.html`
+- `Frontend/Pages/VisitList.html`
+- `Frontend/Pages/AddVisit.html`
+- `Frontend/Pages/Diagnosis.html`
+- `Frontend/Pages/Treatment.html`
 
-Module components:
+Page controllers (empty `.js` placeholders, one per screen):
 
-- `Frontend/Components/VisitForm.jsx`
-- `Frontend/Components/VisitTable.jsx`
-- `Frontend/Components/DiagnosisForm.jsx`
-- `Frontend/Components/TreatmentForm.jsx`
+- `Frontend/Scripts/MedicalRecords.js`
+- `Frontend/Scripts/VisitList.js`
+- `Frontend/Scripts/AddVisit.js`
+- `Frontend/Scripts/Diagnosis.js`
+- `Frontend/Scripts/Treatment.js`
 
-Styles and assets are module-scoped. Global styles, the UI kit, layout and auth plumbing are
-**imported from `SHARED/Frontend/`** and must not be copied here.
+Reusable DOM components (empty `.js` placeholders):
+
+- `Frontend/Components/VisitForm.js`
+- `Frontend/Components/VisitTable.js`
+- `Frontend/Components/DiagnosisForm.js`
+- `Frontend/Components/TreatmentForm.js`
+
+Stylesheets:
+
+- `Frontend/Styles/medical-records.css`
+
+No React, no JSX, no bundler. Pages are plain HTML files that load shared CSS and ES modules.
+Shared layout, fetch client and styles are **imported from `SHARED/Frontend/`** and must not be
+copied here.
 
 ## Backend
 
-**Routes**
-
-| File | Purpose |
+| Folder | Files |
 |---|---|
-| `visits.routes.js` | routes (empty placeholder) |
-| `medicalRecords.routes.js` | routes (empty placeholder) |
-
-**Controllers**
-
-| File | Purpose |
-|---|---|
-| `visits.controller.js` | controllers (empty placeholder) |
-| `medicalRecords.controller.js` | controllers (empty placeholder) |
-
-**Services**
-
-| File | Purpose |
-|---|---|
-| `visits.service.js` | services (empty placeholder) |
-| `medicalRecords.service.js` | services (empty placeholder) |
-
-**Middleware**
-
-| File | Purpose |
-|---|---|
-| `recordAccess.js` | middleware (empty placeholder) |
-
-**Validation**
-
-| File | Purpose |
-|---|---|
-| `visits.validation.js` | validation (empty placeholder) |
+| `Backend/Routes/` | visits.routes.js, medicalRecords.routes.js |
+| `Backend/Controllers/` | visits.controller.js, medicalRecords.controller.js |
+| `Backend/Services/` | visits.service.js, medicalRecords.service.js |
+| `Backend/Middleware/` | recordAccess.js |
+| `Backend/Validation/` | visits.validation.js |
 
 Every module route is mounted by the shared router owner in `SHARED/Backend/Routes/index.js`.
 Controllers stay HTTP-only, services hold business rules and SQL, validation schemas live under `Validation/`.
@@ -137,18 +131,18 @@ The shared assembler lives in `SHARED/Database/`; integration rules and the glob
 - `Tests/visits.test.js`
 - `Tests/medicalRecords.test.js`
 
-Planned tools: Jest + Supertest (backend). Tests are written and executed by this member only.
-Do not report a test as passing unless it was actually run.
+Planned tooling: Jest + Supertest (backend), a plain browser or jsdom for the HTML pages.
+Tests are written and executed by this member only. Do not report a test as passing unless it was actually run.
 
 ## Shared dependencies — import, never edit
 
 | Shared area | Path | Why this module needs it |
 |---|---|---|
-| Auth plumbing | `SHARED/Frontend/Auth/` | token storage, `useAuth`, protected/role routes |
-| UI kit | `SHARED/Frontend/UI/` | Button, Input, Table, Modal, Pagination… |
-| Layout | `SHARED/Frontend/Layout/` | Navbar, Sidebar, MainLayout |
-| HTTP client | `SHARED/Frontend/Api/client.js` | Axios instance + interceptors |
+| Layout | `SHARED/Frontend/Layout/layout.js` | shared header/footer |
+| HTTP client | `SHARED/Frontend/Api/client.js` | fetch wrapper + envelope handling |
 | Shared styles | `SHARED/Frontend/Styles/` | variables + global + layout tokens |
+| Auth helpers | `SHARED/Frontend/Auth/` | token storage and guards (placeholder until M1) |
+| UI helpers | `SHARED/Frontend/UI/` | reusable DOM helpers (placeholders) |
 | Backend shell | `SHARED/Backend/App/`, `SHARED/Backend/Routes/index.js` | Express app + route mounting |
 | Middleware | `SHARED/Backend/Middleware/` | `authenticate`, `authorize`, `validate`, errors |
 | Utilities | `SHARED/Backend/Utils/` | response envelope, ApiError, pagination, JWT, logger |
@@ -185,7 +179,7 @@ All responses follow the shared envelope: `{ success, message, data }` (paginate
 ## Working rules
 
 1. Write only inside `M3-Medical-Records/`.
-2. Import shared code from `SHARED/`; never duplicate it.
+2. Plain HTML/CSS/JS only — import shared code from `SHARED/`, never duplicate it.
 3. Register new routes through `SHARED/Backend/Routes/index.js` (reviewed PR).
 4. Keep the planned endpoint paths stable; announce changes to dependent members.
 5. Update this README when the folder structure changes.

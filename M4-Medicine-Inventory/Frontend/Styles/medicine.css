@@ -1,0 +1,22 @@
+/* [M4] Medicine module styles. Shared primitives live in SHARED/Frontend/Styles. */
+.medicine-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.medicine-meta {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.stock-hint {
+  color: var(--muted);
+  font-size: 0.88rem;
+}

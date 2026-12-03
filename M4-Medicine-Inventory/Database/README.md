@@ -1,22 +1,39 @@
 # M4 Database — Medicine Management
 
-> Empty SQL placeholders. No schema or seed content is implemented yet.
+> Implemented. One table: `medicines`.
 
-| File | Planned content |
+| File | Content |
 |---|---|
-| `Migrations/002_create_medicines.sql` | medicines |
-| `Seeds/002_medicines.sql` | demo rows for medicines |
+| `Migrations/002_create_medicines.sql` | `medicines` table with unique name, price/stock checks and timestamps |
+| `Seeds/002_medicines.sql` | 5 demo medicines, idempotent via `ON DUPLICATE KEY UPDATE` |
+
+## Table
+
+| Column | Type | Rules |
+|---|---|---|
+| id | INT UNSIGNED | PK, auto increment |
+| name | VARCHAR(150) | required, unique |
+| category | VARCHAR(80) | nullable |
+| description | TEXT | nullable |
+| price | DECIMAL(10,2) | required, >= 0 |
+| stock_quantity | INT | required, >= 0, default 0 |
+| expiry_date | DATE | nullable |
+| created_at / updated_at | TIMESTAMP | automatic |
 
 ## Order
 
-Global order: `001 M1 → 002 M4 → 003 M2 → 004 M3 → 005 M5`.
+```text
+001 M1 -> 002 M4 -> 003 M2 -> 004 M3 -> 005 M5
+```
 
-## Rules
+M4 has no dependency on another module. M5 invoice items may reference `medicines.id`.
 
-- Only M4 edits these two files.
-- Every cross-module foreign key must be listed in the file header and in
-  `Database-Integration/Documentation/Integration-Guide.md`.
-- Never drop or alter another member's table — add a new numbered migration instead.
-- Seed data must be idempotent and must not contain real personal data or credentials.
-- The shared assembler `SHARED/Database/schema.sql` / `seed.sql` is updated by the integrator only,
-  after the module migration is merged.
+## Apply locally
+
+```bash
+mysql -u root -p veterinary_clinic < Migrations/002_create_medicines.sql
+mysql -u root -p veterinary_clinic < Seeds/002_medicines.sql
+```
+
+Rules: only M4 edits these files; never alter another member's table; the assembled
+`SHARED/Database/schema.sql` is updated by the integration owner after merge.

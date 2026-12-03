@@ -1,17 +1,18 @@
 # M4 Tests
 
-> Empty placeholders — no test code exists yet.
+> Implemented with the built-in Node.js test runner — no extra dependency.
 
 | File | Scope |
 |---|---|
-| `medicines.test.js` | planned M4 tests |
-| `stock.test.js` | planned M4 tests |
+| `medicines.test.js` | create/update payload validation, id param, pagination query |
+| `stock.test.js` | stock quantity rules + `stockGuard` middleware |
 
-Planned tooling (not installed): Jest + Supertest for backend services/routes, Vitest + Testing Library
-for frontend components.
+Run from the repository root:
 
-Rules:
+```bash
+npm test
+```
 
-- Tests live only in this folder (plus component-level tests inside `Frontend/` when the team agrees).
-- Do not report a test as passing unless it was executed.
-- Shared test setup/utilities belong to `SHARED/`, not here.
+The tests do not need a database; they cover the validation and middleware layer.
+
+Real API/database integration tests can be added once MySQL is available locally.

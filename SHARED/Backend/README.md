@@ -2,7 +2,9 @@
 
 > **Cross-module backend infrastructure. Owned jointly — changes require a reviewed PR.**
 
-No Express code exists yet; every file here is an empty placeholder.
+The Express shell, DB pool, response/error helpers, `validate` middleware and the M4 mount are
+implemented. Uploads, Socket.IO, `authenticate` / `authorize`, JWT and password helpers are still
+empty placeholders.
 
 ## Layout
 
