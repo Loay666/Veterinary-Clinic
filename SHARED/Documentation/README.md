@@ -8,8 +8,8 @@
 | `Project-Structure.md` | full annotated tree (generated from the real repository) |
 | `Member-Dependencies.md` | dependency graph, integration order |
 | `Git-Workflow.md` | branches, PR rules, branch protection |
-| `Setup-Guide.md` | planned setup/run steps (implementation phase) |
-| `API-Conventions.md` | shared API envelope and rules |
+| `Setup-Guide.md` | how to run the M4 slice |
+| `API-Conventions.md` | API format and rules |
 
 Module-specific documentation lives inside each member folder (`Documentation/`).
 Cross-module database rules live in `Database-Integration/`.

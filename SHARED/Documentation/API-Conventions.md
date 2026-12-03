@@ -1,68 +1,53 @@
-
 # API Conventions
 
-> [SHARED] documentation.
+> [SHARED] documentation. Written to match the implemented M4 API.
 
 ## 1. Base URL
 
-`/api/v1` — mounted once in `SHARED/Backend/Routes/index.js`.
+`/api` — the M4 server (`M4-Medicine-Inventory/server.js`) serves the page and the API on the same
+port, so no CORS is needed.
 
-## 2. Response envelope
+## 2. Response format
 
-Success:
+The API returns plain JSON, with no wrapper envelope.
 
-```json
-{ "success": true, "message": "OK", "data": { } }
-```
-
-Paginated data:
+List:
 
 ```json
-{ "success": true, "message": "OK",
-  "data": { "items": [], "pagination": { "page": 1, "limit": 10, "total": 0, "totalPages": 0 } } }
+[
+  { "id": 1, "name": "Amoxicillin 250mg", "category": "Antibiotic", "price": "12.50", "stock_quantity": 40 }
+]
 ```
 
 Error:
 
 ```json
-{ "success": false, "message": "Validation failed",
-  "errors": [{ "field": "email", "message": "…" }] }
+{ "error": "Name is required." }
 ```
 
 ## 3. Status codes
 
 | Code | Use |
 |---|---|
-| 200 | read/update success |
-| 201 | resource created |
-| 204 | deleted / no content |
-| 400 | validation error |
-| 401 | missing/invalid token |
-| 403 | role not allowed |
-| 404 | not found |
-| 409 | conflict (double booking, duplicate email, stock) |
+| 200 | read / update / delete success |
+| 201 | medicine created |
+| 400 | invalid input |
+| 404 | medicine not found |
+| 409 | duplicate medicine name |
 | 500 | unexpected error |
+| 503 | MySQL is not running |
 
-## 4. Auth and roles
+## 4. Auth
 
-- Header: `Authorization: Bearer <access token>`.
-- Roles: `admin`, `staff`, `vet`, `owner`.
-- Access tokens are short-lived; refresh tokens are opaque and rotated.
-- Route guards use the shared `authorize(...roles)` middleware.
+Not implemented yet. Authentication belongs to M1; until then the M4 routes are open locally.
 
-## 5. Pagination and filtering
+## 5. Naming
 
-- Query: `?page=1&limit=10` (limit capped at 100).
-- Module filters are documented in each `Documentation/API-Contract.md`.
-- Never return unbounded lists.
+- Resources are plural nouns: `/medicines`.
+- Actions as sub-paths when not CRUD: `/medicines/:id/stock`.
+- JSON fields use `snake_case` (`stock_quantity`, `expiry_date`).
 
 ## 6. Dates and money
 
-- Timestamps: ISO-8601.
-- Money: decimal strings/numbers with 2 decimals; totals are computed server-side only.
-
-## 7. Naming
-
-- Resources are plural nouns: `/appointments`, `/medicines`, `/invoices`.
-- Sub-resources nest once: `/visits/:id/diagnoses`.
-- Actions as sub-paths when not CRUD: `/:id/reschedule`, `/:id/stock`.
+- Dates are `YYYY-MM-DD` strings (the pool uses `dateStrings` to avoid timezone shifts).
+- Money is a 2-decimal number; totals are computed on the server.

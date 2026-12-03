@@ -1,85 +1,60 @@
 # Architecture
 
-> [SHARED] documentation — M4 implemented, M1/M2/M3/M5 still scaffolding.
+> [SHARED] documentation — M4 is implemented; M1, M2, M3 and M5 are still scaffolding.
 
 ## 1. Principle
 
-The repository is organized **by member**, not by technical layer. Each top-level `M#` folder is a
-vertical slice containing frontend pages, backend layers, database migration, tests and docs.
-`SHARED` contains everything that must exist exactly once.
+The repository is organized **by member**. Each top-level `M#` folder belongs to one student and
+contains that module's frontend, backend, database files and documentation. `SHARED` is for code that
+must exist exactly once, and `Database-Integration` documents how the modules fit together.
+
+## 2. Current shape (deliberately small)
 
 ```text
-                         +----------------------+
-                         |   SHARED (one copy)  |
-                         | auth, UI kit, layout |
-                         | Express shell, pool  |
-                         | schema assembler     |
-                         +----------+-----------+
-                                    |
-     +--------------+---------------+----------------+--------------+
-     |              |               |                |              |
-   M1 slice       M2 slice        M3 slice         M4 slice       M5 slice
-  users/pets    appointments    medical records   medicines      billing
-     |              |               |                |              |
-     +--------------+-------+-------+----------------+--------------+
-                            |
-                  Database-Integration (ERD, FK rules)
+M4-Medicine-Inventory/
+├── server.js          Express server + MySQL connection + all routes
+├── Frontend/
+│   ├── index.html     table, search and add/edit form
+│   ├── style.css      one stylesheet
+│   └── app.js         one script (list, search, CRUD, stock)
+└── Database/
+    ├── Migrations/002_create_medicines.sql
+    └── Seeds/002_medicines.sql
 ```
 
-## 2. Frontend composition
+- One Express process serves both the API and the static page on port `5000`.
+- No bundler, no framework, no controllers/services/middleware layers.
+- The page is plain HTML + CSS + JavaScript and uses `fetch`.
 
-- There is **no bundler and no framework**: pages are plain `.html` files served by Express.
-- `SHARED/Frontend/Layout/layout.js` injects the header/footer into `[data-layout]` slots.
-- `SHARED/Frontend/Auth/` will provide session state and page guards (placeholder until M1).
-- Each module page loads its own `Frontend/Scripts/<Page>.js` ES module.
-- Page controllers call `SHARED/Frontend/Api/client.js` (a `fetch` wrapper); they never build requests by hand.
-- Modules never import each other's frontend files; shared state comes from the API.
-
-Static routing (Express, `SHARED/Backend/App/app.js`):
+## 3. Request flow
 
 ```text
-/modules/M4/*   -> M4-Medicine-Inventory/Frontend/*
-/SHARED/Frontend/* -> SHARED/Frontend/*
-/               -> redirect to /modules/M4/Pages/MedicineList.html
+browser (app.js)
+  -> fetch /api/medicines
+  -> Express route in server.js
+  -> mysql2 pool
+  -> MySQL tables (medicine_categories, medicines, stock_movements)
+  -> v_medicine_stock view (SUM of stock movements)
+  -> JSON response -> table re-render
 ```
-
-## 3. Backend composition
-
-```text
-request
-  -> SHARED app (helmet, cors, json, logger)
-  -> SHARED routes/index.js  (mounts member routers)
-  -> member Routes
-  -> SHARED validate middleware
-  -> member Controllers
-  -> member Services
-  -> SHARED Config/database.js (single pool)
-```
-
-- Member services own their SQL and business rules.
-- Cross-module reads go through the owning module's service/API contract, never through duplicated SQL
-  in another member's folder.
-- Shared middleware (`authenticate`, `authorize`) enforces identity and roles for every module.
 
 ## 4. Data ownership
 
 | Owner | Tables |
 |---|---|
-| M1 | users, pets |
-| M4 | medicines |
-| M2 | appointments |
-| M3 | visits, medical_records |
-| M5 | invoices, invoice_items, payments |
-| SHARED | schema_migrations (integration bookkeeping) |
+| M1 (planned) | users, pets |
+| M4 (implemented) | medicine_categories, medicines, stock_movements |
+| M2 (planned) | appointments |
+| M3 (planned) | visits, medical_records |
+| M5 (planned) | invoices, invoice_items, payments |
 
 See `Database-Integration/ERD/ERD.md` for relationships.
 
 ## 5. Scope of the current phase
 
-- **M4** is implemented end-to-end: HTML/CSS/JS pages, Express CRUD API, a normalized MySQL schema
-  (`medicine_categories`, `medicines`, `stock_movements`) and 18 unit tests.
-- **M1, M2, M3, M5** are still empty placeholders (documentation + zero-byte files).
-- Shared auth is not wired yet; M4 routes are open in local development.
-- M4 was verified with the Node test runner, the API health/validation routes, the static pages, and a
-  full CRUD/stock run against a local MySQL-compatible server (MariaDB 11.4).
-  This machine has no MySQL Server service installed.
+- **M4** is implemented end-to-end: one HTML page, one script, one stylesheet, an Express CRUD API
+  and a normalized MySQL schema.
+- **M1, M2, M3, M5** are empty placeholders (documentation + zero-byte scaffold files).
+- Shared authentication is not wired yet; M4 routes are open in local development.
+- M4 was executed against a local MySQL-compatible server (MariaDB 11.4). This machine has no
+  MySQL Server service installed, so the same SQL files can be run with MySQL 8 by the user.

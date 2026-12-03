@@ -1,6 +1,5 @@
 # [SHARED] CI workflow.
-# M4 is implemented; the other modules are still empty placeholders.
-# Jobs here only run checks that do not need a database.
+# The other modules are still empty placeholders, so this only checks the runnable M4 slice.
 name: CI
 
 on:
@@ -10,28 +9,8 @@ on:
     branches: [develop]
 
 jobs:
-  scaffold-check:
-    name: Repository scaffold check
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Verify member folders and documentation
-        run: |
-          test -f README.md
-          test -f CONTRIBUTING.md
-          test -f SHARED/Documentation/Project-Structure.md
-          test -f SHARED/Documentation/Team-Responsibilities.md
-          test -f SHARED/Documentation/Git-Workflow.md
-          test -f Database-Integration/ERD/ERD.md
-          for m in M1-User-Pet-Management M2-Appointment-Scheduling M3-Medical-Records M4-Medicine-Inventory M5-Billing-Payment; do
-            test -f "$m/README.md"
-          done
-          echo "Member-oriented scaffolding is present."
-
-  m4-tests:
-    name: M4 unit tests
+  check:
+    name: Scaffold + syntax check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -43,8 +22,19 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Verify member folders and documentation
+        run: |
+          test -f README.md
+          test -f SHARED/Documentation/Project-Structure.md
+          test -f Database-Integration/ERD/ERD.md
+          for m in M1-User-Pet-Management M2-Appointment-Scheduling M3-Medical-Records M4-Medicine-Inventory M5-Billing-Payment; do
+            test -f "$m/README.md"
+          done
+
       - name: Install dependencies
         run: npm ci
 
-      - name: Run validation and stock tests
-        run: npm test
+      - name: Syntax check
+        run: |
+          node --check M4-Medicine-Inventory/server.js
+          node --check M4-Medicine-Inventory/Frontend/app.js

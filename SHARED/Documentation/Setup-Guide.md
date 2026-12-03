@@ -1,70 +1,55 @@
 # Setup Guide
 
-> [SHARED] documentation.
-> The M4 slice is **runnable**. M1, M2, M3 and M5 have no code yet.
+> [SHARED] documentation. The M4 slice is runnable; M1, M2, M3 and M5 have no code yet.
 
 ## 1. Prerequisites
 
-| Tool | Version target |
+| Tool | Version |
 |---|---|
 | Node.js | 20 LTS or newer |
 | npm | bundled with Node |
 | MySQL | 8.x |
 | Git | 2.x |
-| Postman | current |
-| VS Code | current |
 
-## 2. Repository layout to respect
-
-- Work only inside your `M#-…/` folder (or `SHARED/` via reviewed PR).
-- Copy `.env.example` to `.env` locally; never commit `.env`.
-
-## 3. Environment
+## 2. Environment
 
 ```bash
 cp .env.example .env
-# fill DB_*, JWT_* locally (JWT_* is only needed once M1 lands)
+# then set DB_PASSWORD (and DB_USER if it is not root)
 ```
 
-`PORT` defaults to `5000`, `CORS_ORIGIN` to `http://localhost:5173`, `DB_NAME` to `veterinary_clinic`.
+Defaults: `PORT=5000`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_NAME=veterinary_clinic`,
+`DB_USER=root`.
 
-## 4. Database
-
-1. Create the database `veterinary_clinic`.
-2. Apply migrations in the global order: 001 M1 → 002 M4 → 003 M2 → 004 M3 → 005 M5.
-   Today only `002_create_medicines.sql` contains SQL.
-3. Run `SHARED/Database/Seeds/000_reset.sql` before seeds for repeatable local runs.
-4. Run each member's seed in the same order (`002_medicines.sql` exists today).
-
-The integration owner maintains `SHARED/Database/schema.sql` and `seed.sql`.
-
-## 5. Backend + frontend (one server)
-
-The Express app serves both the API and the static HTML pages, so there is only one process:
+## 3. Database
 
 ```bash
-# from the repository root
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS veterinary_clinic"
+mysql -u root -p veterinary_clinic < M4-Medicine-Inventory/Database/Migrations/002_create_medicines.sql
+mysql -u root -p veterinary_clinic < M4-Medicine-Inventory/Database/Seeds/002_medicines.sql
+```
+
+The migration creates `medicine_categories`, `medicines`, `stock_movements` and the
+`v_medicine_stock` view. The seed is safe to run twice.
+
+## 4. Run
+
+```bash
 npm install
-npm run dev            # nodemon, or: npm start
+npm start
 ```
 
-- API: `http://localhost:5000/api/v1`
-- UI:  `http://localhost:5000/` → redirects to `/modules/M4/Pages/MedicineList.html`
-- Health: `GET /api/v1/health`
+Open <http://localhost:5000>. The same process serves the page and the API.
 
-## 6. Checks that do not need a database
+For development with automatic restart:
 
 ```bash
-npm test    # 18 validation/guard/stock-math tests with the built-in node:test runner
+npm run dev
 ```
 
-## 7. Verification checklist
+## 5. Verification checklist
 
-- [x] Health endpoint returns the success envelope.
-- [x] Validation errors return `400` with an `errors` array.
-- [x] Unknown routes return the `404` envelope.
-- [x] M4 unit tests pass.
-- [x] Static pages are served by Express.
-- [ ] Login works with a seeded dev account (blocked on M1).
-- [x] Medicine CRUD against a real server (MariaDB 11.4, MySQL-compatible).
-- [ ] All migrations run in order on a clean database (only `002` exists).
+- [x] Static page is served by Express.
+- [x] List, search, add, edit, delete and stock update work in the browser.
+- [x] Data persists in MySQL (tested with MariaDB 11.4, MySQL-compatible).
+- [ ] Login works with a seeded account (blocked on M1).

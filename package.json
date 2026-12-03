@@ -2,13 +2,14 @@
   "name": "veterinary-clinic",
   "version": "1.0.0",
   "private": true,
-  "description": "Veterinary Clinic Management System - runnable M4 slice",
-  "workspaces": [
-    "SHARED/Backend"
-  ],
+  "description": "Veterinary Clinic - simple medicine inventory (HTML/CSS/JS + Express + MySQL)",
   "scripts": {
-    "start": "npm run start --workspace SHARED/Backend",
-    "dev": "npm run dev --workspace SHARED/Backend",
-    "test": "npm run test --workspace SHARED/Backend"
+    "start": "node M4-Medicine-Inventory/server.js",
+    "dev": "node --watch M4-Medicine-Inventory/server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
   }
 }

@@ -1,37 +1,34 @@
--- [M4] Demo medicines for local development. Idempotent.
--- Categories first, then medicines (FK category_id), then opening stock movements.
+-- M4 demo data. Safe to run twice.
+-- Categories -> medicines -> opening stock movements.
 
-INSERT INTO medicine_categories (name, description)
-VALUES
-  ('Antibiotic', 'Medicines that fight bacterial infections.'),
+INSERT INTO medicine_categories (name, description) VALUES
+  ('Antibiotic', 'Fights bacterial infections.'),
   ('Anti-inflammatory', 'Pain relief and inflammation control.'),
   ('Parasiticide', 'Flea, tick and worm treatments.'),
   ('Supplement', 'Vitamins and supportive products.'),
   ('Fluid therapy', 'Sterile solutions for hydration.')
-ON DUPLICATE KEY UPDATE
-  description = VALUES(description);
+ON DUPLICATE KEY UPDATE description = VALUES(description);
 
-SET @cat_antibiotic = (SELECT id FROM medicine_categories WHERE name = 'Antibiotic');
-SET @cat_anti_inflammatory = (SELECT id FROM medicine_categories WHERE name = 'Anti-inflammatory');
-SET @cat_parasiticide = (SELECT id FROM medicine_categories WHERE name = 'Parasiticide');
-SET @cat_supplement = (SELECT id FROM medicine_categories WHERE name = 'Supplement');
-SET @cat_fluid = (SELECT id FROM medicine_categories WHERE name = 'Fluid therapy');
-
-INSERT INTO medicines (name, category_id, description, price, expiry_date)
-VALUES
-  ('Amoxicillin 250mg', @cat_antibiotic, 'Broad-spectrum antibiotic capsules.', 12.50, '2027-06-30'),
-  ('Meloxicam 5mg/ml', @cat_anti_inflammatory, 'Injectable pain relief for dogs and cats.', 24.00, '2027-03-31'),
-  ('Fipronil Spot-On', @cat_parasiticide, 'Flea and tick treatment for pets.', 18.75, '2028-01-31'),
-  ('Vitamin B Complex', @cat_supplement, 'Supportive vitamin injection.', 9.90, '2026-12-31'),
-  ('Saline 0.9% 500ml', @cat_fluid, 'Sterile isotonic saline solution.', 3.25, '2028-09-30')
+INSERT INTO medicines (name, category_id, description, price, expiry_date) VALUES
+  ('Amoxicillin 250mg', (SELECT id FROM medicine_categories WHERE name = 'Antibiotic'),
+   'Broad-spectrum antibiotic capsules.', 12.50, '2027-06-30'),
+  ('Meloxicam 5mg/ml', (SELECT id FROM medicine_categories WHERE name = 'Anti-inflammatory'),
+   'Injectable pain relief for dogs and cats.', 24.00, '2027-03-31'),
+  ('Fipronil Spot-On', (SELECT id FROM medicine_categories WHERE name = 'Parasiticide'),
+   'Flea and tick treatment for pets.', 18.75, '2028-01-31'),
+  ('Vitamin B Complex', (SELECT id FROM medicine_categories WHERE name = 'Supplement'),
+   'Supportive vitamin injection.', 9.90, '2026-12-31'),
+  ('Saline 0.9% 500ml', (SELECT id FROM medicine_categories WHERE name = 'Fluid therapy'),
+   'Sterile isotonic saline solution.', 3.25, '2028-09-30')
 ON DUPLICATE KEY UPDATE
   category_id = VALUES(category_id),
   description = VALUES(description),
   price = VALUES(price),
   expiry_date = VALUES(expiry_date);
 
+-- Opening stock: one movement per medicine, only if it has no movement yet.
 INSERT INTO stock_movements (medicine_id, change_qty, reason, note)
-SELECT m.id, s.qty, 'initial', 'Seed opening stock'
+SELECT m.id, s.qty, 'initial', 'Opening stock'
 FROM medicines m
 JOIN (
   SELECT 'Amoxicillin 250mg' AS name, 40 AS qty

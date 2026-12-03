@@ -35,8 +35,8 @@ The module `README.md` lists every file, planned endpoints, dependencies and sha
 |---|---|
 | Root docs/scaffolding | `README.md`, `CONTRIBUTING.md`, `LICENSE`, `.gitignore`, `.env.example` |
 | GitHub config | `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE/*`, `.github/workflows/ci.yml` |
-| Frontend shell | `SHARED/Frontend/App/*`, `Config/*`, `Auth/*`, `Layout/*`, `UI/*`, `Api/*`, `Context/*`, `Hooks/*`, `Socket/*`, `Styles/*`, `Utils/*`, `Assets/*` |
-| Backend shell | `SHARED/Backend/App/*`, `Routes/index.js`, `Config/*`, `Middleware/*`, `Utils/*`, `Uploads/*` |
+| Frontend shell | `SHARED/Frontend/Auth/*`, `UI/*`, `Context/*`, `Hooks/*`, `Socket/*`, `Utils/*`, `Assets/*` (placeholders) |
+| Backend shell | `SHARED/Backend/Config/*`, `Middleware/*`, `Uploads/*` (placeholders) |
 | Database assembly | `SHARED/Database/schema.sql`, `seed.sql`, `Seeds/000_reset.sql` |
 | Integration | `Database-Integration/**` |
 | Docs | `SHARED/Documentation/**` |

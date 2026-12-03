@@ -3,8 +3,8 @@
 > [SHARED] documentation — generated from the actual repository contents.
 
 **Mixed status:** the tree below is the real repository, including **M4 which is implemented**
-(HTML/CSS/JS pages, Express API, MySQL migration/seed, tests). All other `M#` files are still
-**empty placeholders**. There is no React, no JSX and no bundler anywhere.
+(one Express server, one HTML page, one CSS file, one JavaScript file and the MySQL files).
+All other `M#` files are still **empty placeholders**. There is no React, no JSX and no bundler anywhere.
 
 Ownership is member-oriented: one top-level folder per member.
 
@@ -195,18 +195,6 @@ Veterinary-Clinic/
 │   └── README.md                                      [M3]
 ├── M4-Medicine-Inventory/                             [M4]
 │   ├── Backend/                                       [M4]
-│   │   ├── Controllers/                               [M4]
-│   │   │   └── medicines.controller.js                [M4]
-│   │   ├── Middleware/                                [M4]
-│   │   │   └── stockGuard.js                          [M4]
-│   │   ├── Routes/                                    [M4]
-│   │   │   └── medicines.routes.js                    [M4]
-│   │   ├── Services/                                  [M4]
-│   │   │   └── medicines.service.js                   [M4]
-│   │   ├── Utils/                                     [M4]
-│   │   │   └── stockMath.js                           [M4]
-│   │   └── Validation/                                [M4]
-│   │       └── medicines.validation.js                [M4]
 │   ├── Database/                                      [M4]
 │   │   ├── Migrations/                                [M4]
 │   │   │   └── 002_create_medicines.sql               [M4]
@@ -219,30 +207,11 @@ Veterinary-Clinic/
 │   ├── Frontend/                                      [M4]
 │   │   ├── Assets/                                    [M4]
 │   │   │   └── .gitkeep                               [M4]
-│   │   ├── Components/                                [M4]
-│   │   │   ├── MedicineForm.js                        [M4]
-│   │   │   ├── MedicineTable.js                       [M4]
-│   │   │   └── StockBadge.js                          [M4]
-│   │   ├── Pages/                                     [M4]
-│   │   │   ├── AddEditMedicine.html                   [M4]
-│   │   │   ├── MedicineDetails.html                   [M4]
-│   │   │   ├── MedicineList.html                      [M4]
-│   │   │   └── StockManagement.html                   [M4]
-│   │   ├── Scripts/                                   [M4]
-│   │   │   ├── AddEditMedicine.js                     [M4]
-│   │   │   ├── dom.js                                 [M4]
-│   │   │   ├── layout.js                              [M4]
-│   │   │   ├── MedicineDetails.js                     [M4]
-│   │   │   ├── MedicineList.js                        [M4]
-│   │   │   └── StockManagement.js                     [M4]
-│   │   └── Styles/                                    [M4]
-│   │       └── medicine.css                           [M4]
-│   ├── Tests/                                         [M4]
-│   │   ├── medicines.test.js                          [M4]
-│   │   ├── README.md                                  [M4]
-│   │   ├── stock.test.js                              [M4]
-│   │   └── stockMath.test.js                          [M4]
-│   └── README.md                                      [M4]
+│   │   ├── app.js                                     [M4]
+│   │   ├── index.html                                 [M4]
+│   │   └── style.css                                  [M4]
+│   ├── README.md                                      [M4]
+│   └── server.js                                      [M4]
 ├── M5-Billing-Payment/                                [M5]
 │   ├── Backend/                                       [M5]
 │   │   ├── Controllers/                               [M5]
@@ -297,33 +266,14 @@ Veterinary-Clinic/
 │   │   ├── favicon.svg                                [SHARED]
 │   │   └── logo.svg                                   [SHARED]
 │   ├── Backend/                                       [SHARED]
-│   │   ├── App/                                       [SHARED]
-│   │   │   ├── app.js                                 [SHARED]
-│   │   │   └── server.js                              [SHARED]
 │   │   ├── Config/                                    [SHARED]
-│   │   │   ├── database.js                            [SHARED]
-│   │   │   ├── env.js                                 [SHARED]
 │   │   │   └── socket.js                              [SHARED]
 │   │   ├── Middleware/                                [SHARED]
 │   │   │   ├── authenticate.js                        [SHARED]
 │   │   │   ├── authorize.js                           [SHARED]
-│   │   │   ├── errorHandler.js                        [SHARED]
-│   │   │   ├── notFound.js                            [SHARED]
-│   │   │   ├── upload.js                              [SHARED]
-│   │   │   └── validate.js                            [SHARED]
-│   │   ├── Routes/                                    [SHARED]
-│   │   │   └── index.js                               [SHARED]
+│   │   │   └── upload.js                              [SHARED]
 │   │   ├── Uploads/                                   [SHARED]
 │   │   │   └── .gitkeep                               [SHARED]
-│   │   ├── Utils/                                     [SHARED]
-│   │   │   ├── ApiError.js                            [SHARED]
-│   │   │   ├── apiResponse.js                         [SHARED]
-│   │   │   ├── asyncHandler.js                        [SHARED]
-│   │   │   ├── jwt.js                                 [SHARED]
-│   │   │   ├── logger.js                              [SHARED]
-│   │   │   ├── pagination.js                          [SHARED]
-│   │   │   └── password.js                            [SHARED]
-│   │   ├── package.json                               [SHARED]
 │   │   └── README.md                                  [SHARED]
 │   ├── Database/                                      [SHARED]
 │   │   ├── Seeds/                                     [SHARED]
@@ -342,7 +292,6 @@ Veterinary-Clinic/
 │   │   └── Team-Responsibilities.md                   [SHARED]
 │   └── Frontend/                                      [SHARED]
 │       ├── Api/                                       [SHARED]
-│       │   └── client.js                              [SHARED]
 │       ├── Assets/                                    [SHARED]
 │       │   └── logo.svg                               [SHARED]
 │       ├── Auth/                                      [SHARED]
@@ -355,13 +304,9 @@ Veterinary-Clinic/
 │       ├── Hooks/                                     [SHARED]
 │       │   └── usePagination.js                       [SHARED]
 │       ├── Layout/                                    [SHARED]
-│       │   └── layout.js                              [SHARED]
 │       ├── Socket/                                    [SHARED]
 │       │   └── socketClient.js                        [SHARED]
 │       ├── Styles/                                    [SHARED]
-│       │   ├── global.css                             [SHARED]
-│       │   ├── layout.css                             [SHARED]
-│       │   └── variables.css                          [SHARED]
 │       ├── UI/                                        [SHARED]
 │       │   ├── Badge.js                               [SHARED]
 │       │   ├── Button.js                              [SHARED]
@@ -395,24 +340,37 @@ Veterinary-Clinic/
 
 | Owner | Directories | Files | Total |
 |---|---|---|---|
-| [SHARED] | 30 | 83 | 113 |
+| [SHARED] | 27 | 62 | 89 |
 | [M1] | 18 | 42 | 60 |
 | [M2] | 18 | 27 | 45 |
 | [M3] | 18 | 33 | 51 |
-| [M4] | 19 | 31 | 50 |
+| [M4] | 8 | 11 | 19 |
 | [M5] | 18 | 31 | 49 |
-| **Total** | **121** | **247** | **368** |
+| **Total** | **107** | **206** | **313** |
 
-## Member folder anatomy
+## M4 layout (implemented)
 
 ```text
-M#-Module/
+M4-Medicine-Inventory/
+├── server.js                    Express + MySQL, all API routes
 ├── Frontend/
-│   ├── Pages/        *.html
-│   ├── Scripts/      *.js   (page controllers, ES modules)
-│   ├── Components/   *.js   (reusable DOM components)
-│   ├── Styles/       *.css
-│   └── Assets/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+├── Database/
+│   ├── Migrations/002_create_medicines.sql
+│   ├── Seeds/002_medicines.sql
+│   └── README.md
+├── Documentation/
+├── README.md
+└── Frontend/Assets/.gitkeep
+```
+
+## Other modules (placeholders)
+
+```text
+M#-Module/                       (M1, M2, M3, M5 - zero-byte scaffold files)
+├── Frontend/{Pages,Scripts,Components,Styles,Assets}
 ├── Backend/{Routes,Controllers,Services,Middleware,Validation}
 ├── Database/{Migrations,Seeds}
 ├── Documentation/
@@ -422,12 +380,12 @@ M#-Module/
 
 ## Shared paths
 
-- `SHARED/Frontend/` — layout renderer, fetch client, shared styles (implemented); auth/UI/socket placeholders.
-- `SHARED/Backend/` — Express app, route registry, middleware, utilities, DB pool.
+- `SHARED/Frontend/` — empty placeholder folders for a future shared UI/auth kit.
+- `SHARED/Backend/` — placeholder middleware and upload folder.
 - `SHARED/Database/` — assembled `schema.sql` + `seed.sql` + reset seed.
 - `SHARED/Documentation/` — architecture, ownership, workflow, dependencies, this tree.
 - `SHARED/Assets/` — shared brand assets.
 - `Database-Integration/` — cross-module DB rules and ERD.
-- `.github/` — templates and CI (`npm test`).
+- `.github/` — templates and the CI syntax check.
 
 Initial author of shared paths during kickoff: **M1**; afterwards any member may propose a reviewed change.
