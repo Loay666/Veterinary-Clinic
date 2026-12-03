@@ -1,18 +1,18 @@
 # Database Integration Guide
 
-> [SHARED] documentation. No SQL is implemented in this phase.
+> [SHARED] documentation. Only the M4 schema is implemented; the rest is a plan.
 
 ## 1. Ownership
 
-| Owner | Migration | Tables |
+| Owner | Status | Tables |
 |---|---|---|
-| M1 | `001_create_users_pets.sql` | users, pets |
-| M4 | `002_create_medicines.sql` | medicine_categories, medicines, stock_movements (+ `v_medicine_stock` view) |
-| M2 | `003_create_appointments.sql` | appointments |
-| M3 | `004_create_visits_medical_records.sql` | visits, medical_records |
-| M5 | `005_create_billing.sql` | invoices, invoice_items, payments |
+| M1 | planned | users, pets |
+| M4 | **implemented** | medicine_categories, medicines, stock_movements (+ `v_medicine_stock` view) |
+| M2 | planned | appointments |
+| M3 | planned | visits, medical_records |
+| M5 | planned | invoices, invoice_items, payments |
 
-`SHARED/Database/` additionally holds `schema_migrations` bookkeeping and the `000_reset.sql` helper.
+The working migration and seed are in `M4-Medicine-Inventory/Database/`.
 
 ## 2. Migration order
 
@@ -22,29 +22,18 @@
 
 Rationale:
 
-- `002` is independent, so it can merge early.
-- `003` references `users` and `pets` (M1).
-- `004` references `appointments` (M2) and `pets` (M1).
-- `005` references `users`, `pets`, `appointments` and `visits`; invoice items may reference `medicines`.
+- `002` is independent, so it was implemented first.
+- `003` (planned) references `users` and `pets` (M1).
+- `004` (planned) references `appointments` (M2) and `pets` (M1).
+- `005` (planned) references users, pets, appointments and visits; invoice items may reference
+  `medicines`.
 
-## 3. Cross-module foreign keys
+## 3. Rules for future modules
 
-Every FK that points outside the owner's tables must be declared in the migration header AND listed
-in `SHARED/Documentation/Member-Dependencies.md`. The referencing module waits for the target
-migration to be merged before applying.
-
-## 4. Merge procedure
-
-1. Member opens a PR with migration + seed + README update.
-2. Reviewer checks: order number, FK targets, charset/collation, idempotent seed.
-3. After merge, the integration owner appends the migration to `SHARED/Database/schema.sql` in order.
-4. The integration owner appends the seed to `SHARED/Database/seed.sql`.
-5. Members re-run `000_reset.sql` locally before seeding.
-
-## 5. Review checklist
-
-- [ ] File name uses the next free number and belongs to the correct owner.
-- [ ] No edits to another member's table.
-- [ ] Cross-module FKs documented.
-- [ ] Seed is idempotent and contains no real personal data or credentials.
-- [ ] ERD updated if a relationship changed.
+- A foreign key that points outside the owner's tables must be declared in the migration header and
+  listed in `SHARED/Documentation/Member-Dependencies.md`.
+- Never edit another member's table; add a new numbered migration.
+- Seeds must be idempotent and contain no real personal data or credentials.
+- Update the ERD when a relationship changes.
+- Only one schema is active now: apply `M4-Medicine-Inventory/Database/Migrations/002_create_medicines.sql`
+  then `M4-Medicine-Inventory/Database/Seeds/002_medicines.sql`.

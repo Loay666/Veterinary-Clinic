@@ -1,29 +1,15 @@
 # SHARED / Database
 
-> **Assembled schema and seed. Maintained by the integration owner, not by individual members.**
+> **Reserved for the assembled database. Currently empty.**
 
-No assembled SQL content exists yet; `schema.sql` and `seed.sql` are empty placeholders. The M4
-migration/seed inside `M4-Medicine-Inventory/Database/` are implemented.
+The only implemented schema lives in `M4-Medicine-Inventory/Database/`:
 
-| File | Purpose |
-|---|---|
-| `schema.sql` | assembled schema built from the five member migrations |
-| `seed.sql` | assembled seed built from the five member seeds |
-| `Seeds/000_reset.sql` | idempotent reset helper run before seeds (shared) |
+- `Migrations/002_create_medicines.sql` — 3 tables + 1 view
+- `Seeds/002_medicines.sql` — demo data
 
-## Assembly order
+When M1, M2, M3 or M5 add their own migration, the integration owner can assemble all of them here
+in this order:
 
 ```text
 001 M1 -> 002 M4 -> 003 M2 -> 004 M3 -> 005 M5
 ```
-
-`002` (medicine_categories, medicines, stock_movements) precedes `005` (billing) because invoice items
-may reference medicines.
-
-## Rules
-
-- Members own their migration/seed inside their own folder; they do **not** edit the assembled files.
-- After a module migration is merged, the integrator appends it to `schema.sql` in order.
-- The assembled files are generated artifacts kept in sync manually in this phase.
-- Never edit another module's table; add a new numbered migration instead.
-- No credentials or production data in this folder.

@@ -1,15 +1,8 @@
 # SHARED / Backend
 
-> Cross-module backend infrastructure (planned). Owned jointly.
+> **Reserved for shared backend code. Currently empty.**
 
-Only placeholders live here for now. The runnable M4 server is standalone in
-`M4-Medicine-Inventory/server.js` and does not use this folder.
+The working backend is a single file: `M4-Medicine-Inventory/server.js`.
 
-| Folder | Planned contents |
-|---|---|
-| `Config/` | `socket.js` placeholder |
-| `Middleware/` | `authenticate`, `authorize`, `upload` placeholders |
-| `Uploads/` | runtime upload directory (only `.gitkeep` is committed) |
-
-When M1 delivers authentication, the shared middleware can move here and the M4 routes can start
-using it.
+When another module needs shared authentication or uploads, add a small file here and use it from
+that module's server. No placeholder files are kept in this folder.

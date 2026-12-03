@@ -4,52 +4,46 @@
 
 ## 1. Ownership matrix
 
-| Member | Module | Folder | Frontend | Backend | Database | Branch |
-|---|---|---|---|---|---|---|
-| **M1** | User & Pet Management | `M1-User-Pet-Management/` | Login, Register, Profile, Pet List, Add/Edit Pet, Pet Details | authentication, user CRUD, pet CRUD | users, pets | `feature/M1-user-pet` |
-| **M2** | Appointment Management | `M2-Appointment-Scheduling/` | Appointment List, Book, Details, Cancel | appointment CRUD, booking, status, conflict prevention | appointments | `feature/M2-appointments` |
-| **M3** | Medical Records | `M3-Medical-Records/` | Medical Records, Visit List, Add Visit, Diagnosis, Treatment | visit CRUD, diagnosis & treatment management | visits, medical_records | `feature/M3-medical-records` |
-| **M4** | Medicine Management | `M4-Medicine-Inventory/` | Medicine List, Add/Edit, Details, Stock Management | medicine CRUD, stock quantity update, search | medicines | `feature/M4-medicine` |
-| **M5** | Billing Management | `M5-Billing-Payment/` | Invoice List, Create Invoice, Details, Payment History | invoice CRUD, total calculation, payment status | invoices, invoice_items, payments | `feature/M5-billing` |
+| Member | Module | Folder | Status | Database |
+|---|---|---|---|---|
+| **M1** | User & Pet Management | `M1-User-Pet-Management/` | README only | users, pets (planned) |
+| **M2** | Appointment Management | `M2-Appointment-Scheduling/` | README only | appointments (planned) |
+| **M3** | Medical Records | `M3-Medical-Records/` | README only | visits, medical_records (planned) |
+| **M4** | Medicine Management | `M4-Medicine-Inventory/` | **implemented** | medicine_categories, medicines, stock_movements |
+| **M5** | Billing Management | `M5-Billing-Payment/` | README only | invoices, invoice_items, payments (planned) |
 
-Replace *Member N* with real names at kickoff. Each member owns the **full vertical slice**.
+Each member owns the full vertical slice (frontend + backend + database + documentation) of their
+module.
 
-## 2. Per-member folder content
+## 2. Folder contents
 
-Every module folder contains:
+Only M4 has code. It is intentionally small:
 
 ```text
-Frontend/{Pages,Components,Styles,Assets}
-Backend/{Routes,Controllers,Services,Middleware,Validation}
-Database/{Migrations,Seeds}
-Documentation/{README.md,API-Contract.md}
-Tests/
-README.md
+M4-Medicine-Inventory/
+├── server.js       Express + MySQL + all API routes
+├── Frontend/       index.html, style.css, app.js
+├── Database/       migration + seed
+├── Documentation/  API contract
+└── README.md
 ```
 
-The module `README.md` lists every file, planned endpoints, dependencies and shared imports.
+The other modules contain a single `README.md` until their owner starts working on them.
 
-## 3. Shared ownership [SHARED]
+## 3. Shared paths [SHARED]
 
 | Area | Paths |
 |---|---|
-| Root docs/scaffolding | `README.md`, `CONTRIBUTING.md`, `LICENSE`, `.gitignore`, `.env.example` |
+| Root docs | `README.md`, `CONTRIBUTING.md`, `LICENSE`, `.gitignore`, `.env.example` |
 | GitHub config | `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE/*`, `.github/workflows/ci.yml` |
-| Frontend shell | `SHARED/Frontend/Auth/*`, `UI/*`, `Context/*`, `Hooks/*`, `Socket/*`, `Utils/*`, `Assets/*` (placeholders) |
-| Backend shell | `SHARED/Backend/Config/*`, `Middleware/*`, `Uploads/*` (placeholders) |
-| Database assembly | `SHARED/Database/schema.sql`, `seed.sql`, `Seeds/000_reset.sql` |
+| Shared code | `SHARED/Frontend/`, `SHARED/Backend/`, `SHARED/Database/` (README only for now) |
 | Integration | `Database-Integration/**` |
 | Docs | `SHARED/Documentation/**` |
-
-Initial author during kickoff: **M1** (repository owner). Afterwards any member may submit a small
-reviewed shared PR.
 
 ## 4. Coordination rules
 
 1. **One folder per member.** No file of member X lives in member Y's folder.
-2. **No duplication of shared code.** Need a helper used by two modules? It belongs to `SHARED`.
+2. **Keep it simple.** Plain HTML/CSS/JS and a small Express server — no frameworks, no build step.
 3. **Contract before code.** Announce endpoint or payload changes to dependent members.
-4. **Database boundaries.** Only the owner edits their migration/seed; cross-module FKs are declared
-   in the migration header and recorded in `Database-Integration/`.
-5. **Weekly integration.** Merge `develop` into your feature branch, then run the full stack locally.
-6. **Shared PRs.** Small, justified, reviewed by another member.
+4. **Database boundaries.** Only the owner edits their migration/seed.
+5. **Shared PRs.** Small, justified, reviewed by another member.

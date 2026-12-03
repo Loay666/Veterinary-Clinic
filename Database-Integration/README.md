@@ -1,7 +1,8 @@
 
 # Database-Integration
 
-> [SHARED] integration area. No SQL implementation — documentation and ERD only.
+> [SHARED] integration area. The M4 schema is implemented in `M4-Medicine-Inventory/Database/`;
+> this folder documents how the modules fit together.
 
 | Path | Contents |
 |---|---|

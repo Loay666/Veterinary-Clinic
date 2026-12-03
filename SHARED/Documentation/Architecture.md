@@ -1,6 +1,6 @@
 # Architecture
 
-> [SHARED] documentation — M4 is implemented; M1, M2, M3 and M5 are still scaffolding.
+> [SHARED] documentation — M4 is implemented; M1, M2, M3 and M5 are not implemented yet.
 
 ## 1. Principle
 
@@ -54,7 +54,7 @@ See `Database-Integration/ERD/ERD.md` for relationships.
 
 - **M4** is implemented end-to-end: one HTML page, one script, one stylesheet, an Express CRUD API
   and a normalized MySQL schema.
-- **M1, M2, M3, M5** are empty placeholders (documentation + zero-byte scaffold files).
+- **M1, M2, M3, M5** are not implemented yet; each folder contains a short README only.
 - Shared authentication is not wired yet; M4 routes are open in local development.
 - M4 was executed against a local MySQL-compatible server (MariaDB 11.4). This machine has no
   MySQL Server service installed, so the same SQL files can be run with MySQL 8 by the user.

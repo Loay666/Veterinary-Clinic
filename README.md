@@ -27,19 +27,23 @@ Veterinary-Clinic/
 ├── package.json
 ├── .env.example
 ├── M4-Medicine-Inventory/        ← the working module
-│   ├── server.js                 Express server + all API routes
+│   ├── server.js                 the backend: Express + MySQL + all API routes
 │   ├── Frontend/                 index.html, style.css, app.js
 │   ├── Database/                 schema + demo data
 │   └── README.md
-├── M1-User-Pet-Management/       placeholders (not implemented)
-├── M2-Appointment-Scheduling/    placeholders (not implemented)
-├── M3-Medical-Records/           placeholders (not implemented)
-├── M5-Billing-Payment/           placeholders (not implemented)
-├── SHARED/                       shared folders (placeholders)
+├── M1-User-Pet-Management/       README only (not implemented)
+├── M2-Appointment-Scheduling/    README only (not implemented)
+├── M3-Medical-Records/           README only (not implemented)
+├── M5-Billing-Payment/           README only (not implemented)
+├── SHARED/                       reserved folders (READMEs only)
 └── Database-Integration/         ERD and migration order
 ```
 
-Only **M4** is implemented. M1, M2, M3 and M5 contain empty scaffold files for the team.
+The **backend** is `M4-Medicine-Inventory/server.js`. One Express file creates the server,
+connects to MySQL and contains every API route. It also serves the static page, so the whole app
+runs with a single `npm start`.
+
+Only **M4** is implemented. M1, M2, M3 and M5 contain a short README only (no code yet).
 
 ## Run it
 
