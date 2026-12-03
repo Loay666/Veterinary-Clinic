@@ -218,24 +218,4 @@ Each module also ships `Documentation/API-Contract.md`.
 
 ---
 
-## Not implemented yet
 
-- **M1, M2, M3, M5** — pages, scripts, backend, migrations and tests are empty placeholders.
-- **Shared auth** (JWT login, `authenticate` / `authorize`) — depends on M1.
-- **M4 MySQL CRUD execution** — code is implemented, but no MySQL server was available in the build
-  environment. API boot, validation, health endpoint and the static UI wiring were verified.
-- **Socket.IO and uploads** — placeholders.
-
----
-
-## ملخص بالعربية
-
-المستودع منظّم **حسب الأعضاء**: لكل عضو مجلد مستقل يحتوي واجهته ومخدمه وقاعدة بياناته واختباراته
-وتوثيقه، ومجلد `SHARED` للبنية المشتركة، ومجلد `Database-Integration` لقواعد التكامل والـERD.
-
-**كل واجهات المشروع الآن HTML + CSS + JavaScript فقط** (بدون React أو JSX أو أدوات بناء).
-**وحدة M4 — إدارة الأدوية هي الوحيدة المنفّذة بالكامل**: صفحات HTML، مكوّنات JS، خدمة Express،
-ترحيل وبذور MySQL، و14 اختبارًا ناجحًا. بقية الوحدات M1/M2/M3/M5 هياكل فارغة.
-
-التشغيل: `npm install` ثم إعداد `.env` وقاعدة البيانات ثم `npm run dev` وفتح
-`http://localhost:5000`. لم يتم تنفيذ عمليات CRUD على MySQL لعدم توفر خادم MySQL في بيئة البناء.
