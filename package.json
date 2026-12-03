@@ -1,0 +1,14 @@
+{
+  "name": "veterinary-clinic",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Veterinary Clinic Management System - runnable M4 slice",
+  "workspaces": [
+    "SHARED/Backend"
+  ],
+  "scripts": {
+    "start": "npm run start --workspace SHARED/Backend",
+    "dev": "npm run dev --workspace SHARED/Backend",
+    "test": "npm run test --workspace SHARED/Backend"
+  }
+}

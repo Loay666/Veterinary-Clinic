@@ -2,8 +2,10 @@
 
 > [SHARED] documentation — generated from the actual repository contents.
 
-**Scaffolding only:** every `.js` / `.jsx` / `.css` / `.sql` / `.html` / `.svg` file below is an
-**empty placeholder**. There is no application code, no dependencies and no database schema.
+**Mixed status:** the tree below is the real repository, including **M4 which is implemented**
+(HTML/CSS/JS pages, Express API, MySQL migration/seed, tests). All other `M#` files are still
+**empty placeholders**. There is no React, no JSX and no bundler anywhere.
+
 Ownership is member-oriented: one top-level folder per member.
 
 ## Rules
@@ -68,17 +70,24 @@ Veterinary-Clinic/
 │   │   ├── Assets/                                    [M1]
 │   │   │   └── .gitkeep                               [M1]
 │   │   ├── Components/                                [M1]
-│   │   │   ├── LoginForm.jsx                          [M1]
-│   │   │   ├── PetCard.jsx                            [M1]
-│   │   │   ├── PetForm.jsx                            [M1]
-│   │   │   └── RegisterForm.jsx                       [M1]
+│   │   │   ├── LoginForm.js                           [M1]
+│   │   │   ├── PetCard.js                             [M1]
+│   │   │   ├── PetForm.js                             [M1]
+│   │   │   └── RegisterForm.js                        [M1]
 │   │   ├── Pages/                                     [M1]
-│   │   │   ├── Login.jsx                              [M1]
-│   │   │   ├── PetDetails.jsx                         [M1]
-│   │   │   ├── PetFormPage.jsx                        [M1]
-│   │   │   ├── PetList.jsx                            [M1]
-│   │   │   ├── Profile.jsx                            [M1]
-│   │   │   └── Register.jsx                           [M1]
+│   │   │   ├── Login.html                             [M1]
+│   │   │   ├── PetDetails.html                        [M1]
+│   │   │   ├── PetFormPage.html                       [M1]
+│   │   │   ├── PetList.html                           [M1]
+│   │   │   ├── Profile.html                           [M1]
+│   │   │   └── Register.html                          [M1]
+│   │   ├── Scripts/                                   [M1]
+│   │   │   ├── Login.js                               [M1]
+│   │   │   ├── PetDetails.js                          [M1]
+│   │   │   ├── PetFormPage.js                         [M1]
+│   │   │   ├── PetList.js                             [M1]
+│   │   │   ├── Profile.js                             [M1]
+│   │   │   └── Register.js                            [M1]
 │   │   └── Styles/                                    [M1]
 │   │       ├── auth.css                               [M1]
 │   │       └── pets.css                               [M1]
@@ -114,13 +123,18 @@ Veterinary-Clinic/
 │   │   ├── Assets/                                    [M2]
 │   │   │   └── .gitkeep                               [M2]
 │   │   ├── Components/                                [M2]
-│   │   │   ├── AppointmentCard.jsx                    [M2]
-│   │   │   └── AppointmentForm.jsx                    [M2]
+│   │   │   ├── AppointmentCard.js                     [M2]
+│   │   │   └── AppointmentForm.js                     [M2]
 │   │   ├── Pages/                                     [M2]
-│   │   │   ├── AppointmentDetails.jsx                 [M2]
-│   │   │   ├── AppointmentList.jsx                    [M2]
-│   │   │   ├── BookAppointment.jsx                    [M2]
-│   │   │   └── CancelAppointment.jsx                  [M2]
+│   │   │   ├── AppointmentDetails.html                [M2]
+│   │   │   ├── AppointmentList.html                   [M2]
+│   │   │   ├── BookAppointment.html                   [M2]
+│   │   │   └── CancelAppointment.html                 [M2]
+│   │   ├── Scripts/                                   [M2]
+│   │   │   ├── AppointmentDetails.js                  [M2]
+│   │   │   ├── AppointmentList.js                     [M2]
+│   │   │   ├── BookAppointment.js                     [M2]
+│   │   │   └── CancelAppointment.js                   [M2]
 │   │   └── Styles/                                    [M2]
 │   │       └── appointments.css                       [M2]
 │   ├── Tests/                                         [M2]
@@ -156,16 +170,22 @@ Veterinary-Clinic/
 │   │   ├── Assets/                                    [M3]
 │   │   │   └── .gitkeep                               [M3]
 │   │   ├── Components/                                [M3]
-│   │   │   ├── DiagnosisForm.jsx                      [M3]
-│   │   │   ├── TreatmentForm.jsx                      [M3]
-│   │   │   ├── VisitForm.jsx                          [M3]
-│   │   │   └── VisitTable.jsx                         [M3]
+│   │   │   ├── DiagnosisForm.js                       [M3]
+│   │   │   ├── TreatmentForm.js                       [M3]
+│   │   │   ├── VisitForm.js                           [M3]
+│   │   │   └── VisitTable.js                          [M3]
 │   │   ├── Pages/                                     [M3]
-│   │   │   ├── AddVisit.jsx                           [M3]
-│   │   │   ├── Diagnosis.jsx                          [M3]
-│   │   │   ├── MedicalRecords.jsx                     [M3]
-│   │   │   ├── Treatment.jsx                          [M3]
-│   │   │   └── VisitList.jsx                          [M3]
+│   │   │   ├── AddVisit.html                          [M3]
+│   │   │   ├── Diagnosis.html                         [M3]
+│   │   │   ├── MedicalRecords.html                    [M3]
+│   │   │   ├── Treatment.html                         [M3]
+│   │   │   └── VisitList.html                         [M3]
+│   │   ├── Scripts/                                   [M3]
+│   │   │   ├── AddVisit.js                            [M3]
+│   │   │   ├── Diagnosis.js                           [M3]
+│   │   │   ├── MedicalRecords.js                      [M3]
+│   │   │   ├── Treatment.js                           [M3]
+│   │   │   └── VisitList.js                           [M3]
 │   │   └── Styles/                                    [M3]
 │   │       └── medical-records.css                    [M3]
 │   ├── Tests/                                         [M3]
@@ -198,14 +218,21 @@ Veterinary-Clinic/
 │   │   ├── Assets/                                    [M4]
 │   │   │   └── .gitkeep                               [M4]
 │   │   ├── Components/                                [M4]
-│   │   │   ├── MedicineForm.jsx                       [M4]
-│   │   │   ├── MedicineTable.jsx                      [M4]
-│   │   │   └── StockBadge.jsx                         [M4]
+│   │   │   ├── MedicineForm.js                        [M4]
+│   │   │   ├── MedicineTable.js                       [M4]
+│   │   │   └── StockBadge.js                          [M4]
 │   │   ├── Pages/                                     [M4]
-│   │   │   ├── AddEditMedicine.jsx                    [M4]
-│   │   │   ├── MedicineDetails.jsx                    [M4]
-│   │   │   ├── MedicineList.jsx                       [M4]
-│   │   │   └── StockManagement.jsx                    [M4]
+│   │   │   ├── AddEditMedicine.html                   [M4]
+│   │   │   ├── MedicineDetails.html                   [M4]
+│   │   │   ├── MedicineList.html                      [M4]
+│   │   │   └── StockManagement.html                   [M4]
+│   │   ├── Scripts/                                   [M4]
+│   │   │   ├── AddEditMedicine.js                     [M4]
+│   │   │   ├── dom.js                                 [M4]
+│   │   │   ├── layout.js                              [M4]
+│   │   │   ├── MedicineDetails.js                     [M4]
+│   │   │   ├── MedicineList.js                        [M4]
+│   │   │   └── StockManagement.js                     [M4]
 │   │   └── Styles/                                    [M4]
 │   │       └── medicine.css                           [M4]
 │   ├── Tests/                                         [M4]
@@ -242,14 +269,19 @@ Veterinary-Clinic/
 │   │   ├── Assets/                                    [M5]
 │   │   │   └── .gitkeep                               [M5]
 │   │   ├── Components/                                [M5]
-│   │   │   ├── InvoiceForm.jsx                        [M5]
-│   │   │   ├── InvoiceTable.jsx                       [M5]
-│   │   │   └── PaymentTable.jsx                       [M5]
+│   │   │   ├── InvoiceForm.js                         [M5]
+│   │   │   ├── InvoiceTable.js                        [M5]
+│   │   │   └── PaymentTable.js                        [M5]
 │   │   ├── Pages/                                     [M5]
-│   │   │   ├── CreateInvoice.jsx                      [M5]
-│   │   │   ├── InvoiceDetails.jsx                     [M5]
-│   │   │   ├── InvoiceList.jsx                        [M5]
-│   │   │   └── PaymentHistory.jsx                     [M5]
+│   │   │   ├── CreateInvoice.html                     [M5]
+│   │   │   ├── InvoiceDetails.html                    [M5]
+│   │   │   ├── InvoiceList.html                       [M5]
+│   │   │   └── PaymentHistory.html                    [M5]
+│   │   ├── Scripts/                                   [M5]
+│   │   │   ├── CreateInvoice.js                       [M5]
+│   │   │   ├── InvoiceDetails.js                      [M5]
+│   │   │   ├── InvoiceList.js                         [M5]
+│   │   │   └── PaymentHistory.js                      [M5]
 │   │   └── Styles/                                    [M5]
 │   │       └── billing.css                            [M5]
 │   ├── Tests/                                         [M5]
@@ -288,6 +320,7 @@ Veterinary-Clinic/
 │   │   │   ├── logger.js                              [SHARED]
 │   │   │   ├── pagination.js                          [SHARED]
 │   │   │   └── password.js                            [SHARED]
+│   │   ├── package.json                               [SHARED]
 │   │   └── README.md                                  [SHARED]
 │   ├── Database/                                      [SHARED]
 │   │   ├── Seeds/                                     [SHARED]
@@ -307,28 +340,19 @@ Veterinary-Clinic/
 │   └── Frontend/                                      [SHARED]
 │       ├── Api/                                       [SHARED]
 │       │   └── client.js                              [SHARED]
-│       ├── App/                                       [SHARED]
-│       │   ├── App.jsx                                [SHARED]
-│       │   └── main.jsx                               [SHARED]
 │       ├── Assets/                                    [SHARED]
 │       │   └── logo.svg                               [SHARED]
 │       ├── Auth/                                      [SHARED]
-│       │   ├── AuthContext.jsx                        [SHARED]
-│       │   ├── ProtectedRoute.jsx                     [SHARED]
-│       │   ├── RoleRoute.jsx                          [SHARED]
+│       │   ├── AuthContext.js                         [SHARED]
+│       │   ├── ProtectedRoute.js                      [SHARED]
+│       │   ├── RoleRoute.js                           [SHARED]
 │       │   └── useAuth.js                             [SHARED]
-│       ├── Config/                                    [SHARED]
-│       │   ├── index.html                             [SHARED]
-│       │   └── vite.config.js                         [SHARED]
 │       ├── Context/                                   [SHARED]
-│       │   └── NotificationContext.jsx                [SHARED]
+│       │   └── NotificationContext.js                 [SHARED]
 │       ├── Hooks/                                     [SHARED]
 │       │   └── usePagination.js                       [SHARED]
 │       ├── Layout/                                    [SHARED]
-│       │   ├── Footer.jsx                             [SHARED]
-│       │   ├── MainLayout.jsx                         [SHARED]
-│       │   ├── Navbar.jsx                             [SHARED]
-│       │   └── Sidebar.jsx                            [SHARED]
+│       │   └── layout.js                              [SHARED]
 │       ├── Socket/                                    [SHARED]
 │       │   └── socketClient.js                        [SHARED]
 │       ├── Styles/                                    [SHARED]
@@ -336,20 +360,20 @@ Veterinary-Clinic/
 │       │   ├── layout.css                             [SHARED]
 │       │   └── variables.css                          [SHARED]
 │       ├── UI/                                        [SHARED]
-│       │   ├── Badge.jsx                              [SHARED]
-│       │   ├── Button.jsx                             [SHARED]
-│       │   ├── Card.jsx                               [SHARED]
-│       │   ├── EmptyState.jsx                         [SHARED]
-│       │   ├── ErrorState.jsx                         [SHARED]
-│       │   ├── Input.jsx                              [SHARED]
-│       │   ├── Modal.jsx                              [SHARED]
-│       │   ├── PageHeader.jsx                         [SHARED]
-│       │   ├── Pagination.jsx                         [SHARED]
-│       │   ├── Select.jsx                             [SHARED]
-│       │   ├── Spinner.jsx                            [SHARED]
-│       │   ├── Table.jsx                              [SHARED]
-│       │   ├── Textarea.jsx                           [SHARED]
-│       │   └── Toast.jsx                              [SHARED]
+│       │   ├── Badge.js                               [SHARED]
+│       │   ├── Button.js                              [SHARED]
+│       │   ├── Card.js                                [SHARED]
+│       │   ├── EmptyState.js                          [SHARED]
+│       │   ├── ErrorState.js                          [SHARED]
+│       │   ├── Input.js                               [SHARED]
+│       │   ├── Modal.js                               [SHARED]
+│       │   ├── PageHeader.js                          [SHARED]
+│       │   ├── Pagination.js                          [SHARED]
+│       │   ├── Select.js                              [SHARED]
+│       │   ├── Spinner.js                             [SHARED]
+│       │   ├── Table.js                               [SHARED]
+│       │   ├── Textarea.js                            [SHARED]
+│       │   └── Toast.js                               [SHARED]
 │       ├── Utils/                                     [SHARED]
 │       │   ├── constants.js                           [SHARED]
 │       │   ├── formatters.js                          [SHARED]
@@ -359,6 +383,8 @@ Veterinary-Clinic/
 ├── .gitignore                                         [SHARED]
 ├── CONTRIBUTING.md                                    [SHARED]
 ├── LICENSE                                            [SHARED]
+├── package-lock.json                                  [SHARED]
+├── package.json                                       [SHARED]
 └── README.md                                          [SHARED]
 ```
 
@@ -366,19 +392,24 @@ Veterinary-Clinic/
 
 | Owner | Directories | Files | Total |
 |---|---|---|---|
-| [SHARED] | 32 | 87 | 119 |
-| [M1] | 17 | 36 | 53 |
-| [M2] | 17 | 23 | 40 |
-| [M3] | 17 | 28 | 45 |
-| [M4] | 17 | 23 | 40 |
-| [M5] | 17 | 27 | 44 |
-| **Total** | **117** | **224** | **341** |
+| [SHARED] | 30 | 83 | 113 |
+| [M1] | 18 | 42 | 60 |
+| [M2] | 18 | 27 | 45 |
+| [M3] | 18 | 33 | 51 |
+| [M4] | 18 | 29 | 47 |
+| [M5] | 18 | 31 | 49 |
+| **Total** | **120** | **245** | **365** |
 
 ## Member folder anatomy
 
 ```text
 M#-Module/
-├── Frontend/{Pages,Components,Styles,Assets}
+├── Frontend/
+│   ├── Pages/        *.html
+│   ├── Scripts/      *.js   (page controllers, ES modules)
+│   ├── Components/   *.js   (reusable DOM components)
+│   ├── Styles/       *.css
+│   └── Assets/
 ├── Backend/{Routes,Controllers,Services,Middleware,Validation}
 ├── Database/{Migrations,Seeds}
 ├── Documentation/
@@ -388,12 +419,12 @@ M#-Module/
 
 ## Shared paths
 
-- `SHARED/Frontend/` — app shell, auth plumbing, UI kit, layout, HTTP client, socket, shared styles.
-- `SHARED/Backend/` — Express app, route registry, middleware, utilities, DB pool, uploads.
+- `SHARED/Frontend/` — layout renderer, fetch client, shared styles (implemented); auth/UI/socket placeholders.
+- `SHARED/Backend/` — Express app, route registry, middleware, utilities, DB pool.
 - `SHARED/Database/` — assembled `schema.sql` + `seed.sql` + reset seed.
 - `SHARED/Documentation/` — architecture, ownership, workflow, dependencies, this tree.
 - `SHARED/Assets/` — shared brand assets.
 - `Database-Integration/` — cross-module DB rules and ERD.
-- `.github/` — templates and CI placeholder.
+- `.github/` — templates and CI (`npm test`).
 
 Initial author of shared paths during kickoff: **M1**; afterwards any member may propose a reviewed change.

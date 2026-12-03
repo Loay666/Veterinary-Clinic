@@ -1,11 +1,9 @@
-
 # Setup Guide
 
 > [SHARED] documentation.
-> **This guide is not executable yet** — the repository has no `package.json`, dependencies or SQL.
-> It documents the agreed steps for the implementation phase.
+> The M4 slice is **runnable**. M1, M2, M3 and M5 have no code yet.
 
-## 1. Prerequisites (planned)
+## 1. Prerequisites
 
 | Tool | Version target |
 |---|---|
@@ -21,48 +19,52 @@
 - Work only inside your `M#-…/` folder (or `SHARED/` via reviewed PR).
 - Copy `.env.example` to `.env` locally; never commit `.env`.
 
-## 3. Environment (implementation phase)
+## 3. Environment
 
 ```bash
 cp .env.example .env
-# fill DB_*, JWT_*, VITE_* locally
+# fill DB_*, JWT_* locally (JWT_* is only needed once M1 lands)
 ```
 
-## 4. Database (implementation phase)
+`PORT` defaults to `5000`, `CORS_ORIGIN` to `http://localhost:5173`, `DB_NAME` to `veterinary_clinic`.
+
+## 4. Database
 
 1. Create the database `veterinary_clinic`.
 2. Apply migrations in the global order: 001 M1 → 002 M4 → 003 M2 → 004 M3 → 005 M5.
+   Today only `002_create_medicines.sql` contains SQL.
 3. Run `SHARED/Database/Seeds/000_reset.sql` before seeds for repeatable local runs.
-4. Run each member's seed in the same order.
+4. Run each member's seed in the same order (`002_medicines.sql` exists today).
 
 The integration owner maintains `SHARED/Database/schema.sql` and `seed.sql`.
 
-## 5. Backend (implementation phase)
+## 5. Backend + frontend (one server)
+
+The Express app serves both the API and the static HTML pages, so there is only one process:
 
 ```bash
-cd SHARED/Backend
+# from the repository root
 npm install
-npm run dev        # or: node App/server.js
+npm run dev            # nodemon, or: npm start
 ```
 
-Health endpoint: `GET /api/v1/health`.
+- API: `http://localhost:5000/api/v1`
+- UI:  `http://localhost:5000/` → redirects to `/modules/M4/Pages/MedicineList.html`
+- Health: `GET /api/v1/health`
 
-## 6. Frontend (implementation phase)
+## 6. Checks that do not need a database
 
 ```bash
-cd SHARED/Frontend
-npm install
-npm run dev
+npm test    # 14 validation/guard tests with the built-in node:test runner
 ```
-
-Module pages are composed by the shared router into the shared layout.
 
 ## 7. Verification checklist
 
-- [ ] Health endpoint returns the success envelope.
-- [ ] Login works with a seeded dev account.
-- [ ] Each module's listed endpoints respond with the shared envelope.
-- [ ] Migrations run in order on a clean database.
-- [ ] Tests for the touched module pass.
-
-> These steps are documented only; nothing was installed or executed in the current phase.
+- [x] Health endpoint returns the success envelope.
+- [x] Validation errors return `400` with an `errors` array.
+- [x] Unknown routes return the `404` envelope.
+- [x] M4 unit tests pass.
+- [x] Static pages are served by Express.
+- [ ] Login works with a seeded dev account (blocked on M1).
+- [ ] Medicine CRUD against MySQL (blocked: no MySQL server in the build environment).
+- [ ] All migrations run in order on a clean database (only `002` exists).

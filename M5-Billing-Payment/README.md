@@ -1,6 +1,6 @@
 # [M5] Billing Management
 
-> **Member-owned module folder — scaffolding only.**
+> **Member-owned module folder — scaffolding only (HTML/CSS/JS).**
 > Every source file here is an **empty placeholder (0 bytes)**. No implementation code exists.
 
 | Field | Value |
@@ -43,14 +43,19 @@ M5-Billing-Payment/
 │   ├── Assets/
 │   │   └── .gitkeep
 │   ├── Components/
-│   │   ├── InvoiceForm.jsx
-│   │   ├── InvoiceTable.jsx
-│   │   └── PaymentTable.jsx
+│   │   ├── InvoiceForm.js
+│   │   ├── InvoiceTable.js
+│   │   └── PaymentTable.js
 │   ├── Pages/
-│   │   ├── CreateInvoice.jsx
-│   │   ├── InvoiceDetails.jsx
-│   │   ├── InvoiceList.jsx
-│   │   └── PaymentHistory.jsx
+│   │   ├── CreateInvoice.html
+│   │   ├── InvoiceDetails.html
+│   │   ├── InvoiceList.html
+│   │   └── PaymentHistory.html
+│   ├── Scripts/
+│   │   ├── CreateInvoice.js
+│   │   ├── InvoiceDetails.js
+│   │   ├── InvoiceList.js
+│   │   └── PaymentHistory.js
 │   └── Styles/
 │       └── billing.css
 ├── Tests/
@@ -60,59 +65,45 @@ M5-Billing-Payment/
 └── README.md
 ```
 
-## Frontend
+## Frontend (HTML + CSS + JS only)
 
-Screens owned by this member (empty placeholders):
+Screens owned by this member (empty `.html` placeholders):
 
-- `Frontend/Pages/InvoiceList.jsx`
-- `Frontend/Pages/CreateInvoice.jsx`
-- `Frontend/Pages/InvoiceDetails.jsx`
-- `Frontend/Pages/PaymentHistory.jsx`
+- `Frontend/Pages/InvoiceList.html`
+- `Frontend/Pages/CreateInvoice.html`
+- `Frontend/Pages/InvoiceDetails.html`
+- `Frontend/Pages/PaymentHistory.html`
 
-Module components:
+Page controllers (empty `.js` placeholders, one per screen):
 
-- `Frontend/Components/InvoiceForm.jsx`
-- `Frontend/Components/InvoiceTable.jsx`
-- `Frontend/Components/PaymentTable.jsx`
+- `Frontend/Scripts/InvoiceList.js`
+- `Frontend/Scripts/CreateInvoice.js`
+- `Frontend/Scripts/InvoiceDetails.js`
+- `Frontend/Scripts/PaymentHistory.js`
 
-Styles and assets are module-scoped. Global styles, the UI kit, layout and auth plumbing are
-**imported from `SHARED/Frontend/`** and must not be copied here.
+Reusable DOM components (empty `.js` placeholders):
+
+- `Frontend/Components/InvoiceForm.js`
+- `Frontend/Components/InvoiceTable.js`
+- `Frontend/Components/PaymentTable.js`
+
+Stylesheets:
+
+- `Frontend/Styles/billing.css`
+
+No React, no JSX, no bundler. Pages are plain HTML files that load shared CSS and ES modules.
+Shared layout, fetch client and styles are **imported from `SHARED/Frontend/`** and must not be
+copied here.
 
 ## Backend
 
-**Routes**
-
-| File | Purpose |
+| Folder | Files |
 |---|---|
-| `invoices.routes.js` | routes (empty placeholder) |
-| `payments.routes.js` | routes (empty placeholder) |
-
-**Controllers**
-
-| File | Purpose |
-|---|---|
-| `invoices.controller.js` | controllers (empty placeholder) |
-| `payments.controller.js` | controllers (empty placeholder) |
-
-**Services**
-
-| File | Purpose |
-|---|---|
-| `invoices.service.js` | services (empty placeholder) |
-| `payments.service.js` | services (empty placeholder) |
-
-**Middleware**
-
-| File | Purpose |
-|---|---|
-| `invoiceAccess.js` | middleware (empty placeholder) |
-
-**Validation**
-
-| File | Purpose |
-|---|---|
-| `invoices.validation.js` | validation (empty placeholder) |
-| `payments.validation.js` | validation (empty placeholder) |
+| `Backend/Routes/` | invoices.routes.js, payments.routes.js |
+| `Backend/Controllers/` | invoices.controller.js, payments.controller.js |
+| `Backend/Services/` | invoices.service.js, payments.service.js |
+| `Backend/Middleware/` | invoiceAccess.js |
+| `Backend/Validation/` | invoices.validation.js, payments.validation.js |
 
 Every module route is mounted by the shared router owner in `SHARED/Backend/Routes/index.js`.
 Controllers stay HTTP-only, services hold business rules and SQL, validation schemas live under `Validation/`.
@@ -135,18 +126,18 @@ The shared assembler lives in `SHARED/Database/`; integration rules and the glob
 - `Tests/invoices.test.js`
 - `Tests/payments.test.js`
 
-Planned tools: Jest + Supertest (backend). Tests are written and executed by this member only.
-Do not report a test as passing unless it was actually run.
+Planned tooling: Jest + Supertest (backend), a plain browser or jsdom for the HTML pages.
+Tests are written and executed by this member only. Do not report a test as passing unless it was actually run.
 
 ## Shared dependencies — import, never edit
 
 | Shared area | Path | Why this module needs it |
 |---|---|---|
-| Auth plumbing | `SHARED/Frontend/Auth/` | token storage, `useAuth`, protected/role routes |
-| UI kit | `SHARED/Frontend/UI/` | Button, Input, Table, Modal, Pagination… |
-| Layout | `SHARED/Frontend/Layout/` | Navbar, Sidebar, MainLayout |
-| HTTP client | `SHARED/Frontend/Api/client.js` | Axios instance + interceptors |
+| Layout | `SHARED/Frontend/Layout/layout.js` | shared header/footer |
+| HTTP client | `SHARED/Frontend/Api/client.js` | fetch wrapper + envelope handling |
 | Shared styles | `SHARED/Frontend/Styles/` | variables + global + layout tokens |
+| Auth helpers | `SHARED/Frontend/Auth/` | token storage and guards (placeholder until M1) |
+| UI helpers | `SHARED/Frontend/UI/` | reusable DOM helpers (placeholders) |
 | Backend shell | `SHARED/Backend/App/`, `SHARED/Backend/Routes/index.js` | Express app + route mounting |
 | Middleware | `SHARED/Backend/Middleware/` | `authenticate`, `authorize`, `validate`, errors |
 | Utilities | `SHARED/Backend/Utils/` | response envelope, ApiError, pagination, JWT, logger |
@@ -182,7 +173,7 @@ All responses follow the shared envelope: `{ success, message, data }` (paginate
 ## Working rules
 
 1. Write only inside `M5-Billing-Payment/`.
-2. Import shared code from `SHARED/`; never duplicate it.
+2. Plain HTML/CSS/JS only — import shared code from `SHARED/`, never duplicate it.
 3. Register new routes through `SHARED/Backend/Routes/index.js` (reviewed PR).
 4. Keep the planned endpoint paths stable; announce changes to dependent members.
 5. Update this README when the folder structure changes.

@@ -1,6 +1,6 @@
 # Migration & Seed Order
 
-> [SHARED] documentation. Files are empty placeholders in this phase.
+> [SHARED] documentation. `002` (M4) is implemented; the other files are empty placeholders.
 
 | Step | Owner | Migration | Seed | Tables |
 |---|---|---|---|---|

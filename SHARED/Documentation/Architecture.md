@@ -1,6 +1,6 @@
 # Architecture
 
-> [SHARED] documentation — scaffolding phase.
+> [SHARED] documentation — M4 implemented, M1/M2/M3/M5 still scaffolding.
 
 ## 1. Principle
 
@@ -28,12 +28,20 @@ vertical slice containing frontend pages, backend layers, database migration, te
 
 ## 2. Frontend composition
 
-- `SHARED/Frontend/App/` bootstraps React Router.
-- `SHARED/Frontend/Auth/` provides session state and route guards.
-- `SHARED/Frontend/Layout/` wraps every authenticated page.
-- A member page imports shared UI/layout and its own module components.
-- Module API wrappers call `SHARED/Frontend/Api/client.js`; pages never call Axios directly.
+- There is **no bundler and no framework**: pages are plain `.html` files served by Express.
+- `SHARED/Frontend/Layout/layout.js` injects the header/footer into `[data-layout]` slots.
+- `SHARED/Frontend/Auth/` will provide session state and page guards (placeholder until M1).
+- Each module page loads its own `Frontend/Scripts/<Page>.js` ES module.
+- Page controllers call `SHARED/Frontend/Api/client.js` (a `fetch` wrapper); they never build requests by hand.
 - Modules never import each other's frontend files; shared state comes from the API.
+
+Static routing (Express, `SHARED/Backend/App/app.js`):
+
+```text
+/modules/M4/*   -> M4-Medicine-Inventory/Frontend/*
+/SHARED/Frontend/* -> SHARED/Frontend/*
+/               -> redirect to /modules/M4/Pages/MedicineList.html
+```
 
 ## 3. Backend composition
 
@@ -66,6 +74,11 @@ request
 
 See `Database-Integration/ERD/ERD.md` for relationships.
 
-## 5. Non-goals (current phase)
+## 5. Scope of the current phase
 
-No application code, no SQL implementation, no dependency installation, no build, no runtime.
+- **M4** is implemented end-to-end: HTML/CSS/JS pages, Express CRUD API, MySQL migration and seed,
+  and 14 unit tests.
+- **M1, M2, M3, M5** are still empty placeholders (documentation + zero-byte files).
+- Shared auth is not wired yet; M4 routes are open in local development.
+- M4 was verified with the Node test runner, the API health/validation routes and the static pages.
+  MySQL CRUD was not executed because no MySQL server was available in the build environment.
