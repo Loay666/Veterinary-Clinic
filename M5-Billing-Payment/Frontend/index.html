@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vet Clinic · Billing</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="wrap">
+        <h1>🐾 Vet Clinic</h1>
+        <p>Billing & Payment Management</p>
+      </div>
+    </header>
+
+    <main class="wrap grid">
+      <section class="card">
+        <div class="card-head">
+          <h2>Invoices</h2>
+          <form id="search-form" class="search">
+            <input id="search" type="search" placeholder="Search invoice number" />
+            <select id="filter-status">
+              <option value="">All Status</option>
+              <option value="DRAFT">Draft</option>
+              <option value="ISSUED">Issued</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+            <select id="filter-payment">
+              <option value="">All Payment Status</option>
+              <option value="UNPAID">Unpaid</option>
+              <option value="PARTIALLY_PAID">Partially Paid</option>
+              <option value="PAID">Paid</option>
+            </select>
+            <button class="btn">Filter</button>
+          </form>
+        </div>
+
+        <p id="message" class="message" hidden></p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice #</th>
+                <th>Visit</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Paid</th>
+                <th>Remaining</th>
+                <th>Status</th>
+                <th>Payment</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="invoice-rows">
+              <tr>
+                <td colspan="11" class="empty">Loading…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 id="form-title">Create Invoice</h2>
+        <form id="invoice-form" autocomplete="off">
+          <div class="row">
+            <label>Visit
+              <select name="visit_id" id="visit-select" required>
+                <option value="">Loading visits…</option>
+              </select>
+            </label>
+            <label>Created By
+              <select name="created_by" id="created-by-select" required>
+                <option value="">Loading staff…</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label>Discount <input name="discount" type="number" min="0" step="0.01" value="0" /></label>
+            <label>Tax <input name="tax" type="number" min="0" step="0.01" value="0" /></label>
+          </div>
+          <label>Status
+            <select name="invoice_status">
+              <option value="DRAFT">Draft</option>
+              <option value="ISSUED">Issued</option>
+            </select>
+          </label>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Create Invoice</button>
+            <button type="button" id="cancel-invoice" class="btn" hidden>Cancel</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- Invoice Detail Modal -->
+    <div id="invoice-modal" class="modal" hidden>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modal-title">Invoice Details</h2>
+          <button class="btn btn-small" id="close-modal">Close</button>
+        </div>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+
+    <footer class="footer wrap">Veterinary Clinic · Billing Management</footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
