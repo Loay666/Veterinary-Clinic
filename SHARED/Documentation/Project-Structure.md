@@ -1,12 +1,14 @@
 # Project Structure
 
-> Generated from the real repository contents. 14 directories, 31 files.
+> Generated from the real repository contents. 15 directories, 33 files.
 
 ```text
 Veterinary-Clinic/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
+├── api/
+│   └── index.js
 ├── backend/
 │   └── backend.js
 ├── features/
@@ -48,7 +50,8 @@ Veterinary-Clinic/
 ├── LICENSE
 ├── package-lock.json
 ├── package.json
-└── README.md
+├── README.md
+└── vercel.json
 ```
 
 ## Rules

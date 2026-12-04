@@ -4,6 +4,9 @@
   "private": true,
   "description": "Veterinary Clinic — simple HTML/CSS/JS + Express + one MySQL database",
   "main": "backend/backend.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node backend/backend.js",
     "dev": "node --watch backend/backend.js"

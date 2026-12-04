@@ -30,6 +30,9 @@ coverage/
 .DS_Store
 Thumbs.db
 
+# Vercel
+.vercel/
+
 # Misc
 *.local
 *.zip

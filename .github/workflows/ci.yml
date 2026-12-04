@@ -28,6 +28,8 @@ jobs:
         run: |
           test -f README.md
           test -f backend/backend.js
+          test -f api/index.js
+          test -f vercel.json
           test -f SHARED/Database/Migrations/000_create_full_schema.sql
           test -f features/auth-pets/auth.api.js
           test -f features/appointments/appointments.api.js
@@ -38,4 +40,5 @@ jobs:
       - name: Syntax check
         run: |
           node --check backend/backend.js
+          node --check api/index.js
           for file in $(find features frontend -name '*.js'); do node --check "$file"; done

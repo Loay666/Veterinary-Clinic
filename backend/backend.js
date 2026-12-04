@@ -1,6 +1,7 @@
 // Veterinary Clinic - the only backend file.
-// Express + MySQL pool + session cookie + all feature routers.
-// Run: npm start  ->  http://localhost:5000
+// Express + MySQL pool + signed session cookie + all feature routers.
+// Local:  npm start   ->  http://localhost:5000
+// Vercel: api/index.js exports this app (no listen needed).
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
@@ -10,15 +11,41 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const app = express();
 app.use(express.json());
 
-const db = mysql.createPool({
-  host: process.env.DB_HOST || '127.0.0.1',
-  port: Number(process.env.DB_PORT) || 3306,
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'veterinary_clinic_db',
-  connectionLimit: 5,
-  dateStrings: true, // keep DATE/DATETIME values as strings (no timezone shift)
-});
+// ---- Database connection ---------------------------------------------------
+// Locally: DB_HOST / DB_PORT / DB_USER / DB_PASSWORD / DB_NAME from .env.
+// Hosted (Vercel): set DATABASE_URL to a mysql://... connection string.
+function databaseConfig() {
+  const url = process.env.DATABASE_URL || process.env.DB_URL;
+  const useSsl = url ? process.env.DB_SSL !== 'false' : process.env.DB_SSL === 'true';
+  const ssl = useSsl ? { rejectUnauthorized: false } : undefined;
+
+  if (url) {
+    const parsed = new URL(url);
+    return {
+      host: parsed.hostname,
+      port: Number(parsed.port) || 3306,
+      user: decodeURIComponent(parsed.username),
+      password: decodeURIComponent(parsed.password),
+      database: decodeURIComponent(parsed.pathname.replace(/^\//, '')),
+      connectionLimit: 2,
+      dateStrings: true, // keep DATE/DATETIME values as strings (no timezone shift)
+      ...(ssl ? { ssl } : {}),
+    };
+  }
+
+  return {
+    host: process.env.DB_HOST || '127.0.0.1',
+    port: Number(process.env.DB_PORT) || 3306,
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '',
+    database: process.env.DB_NAME || 'veterinary_clinic_db',
+    connectionLimit: 2,
+    dateStrings: true,
+    ...(ssl ? { ssl } : {}),
+  };
+}
+
+const db = mysql.createPool(databaseConfig());
 
 // Send async errors to the error handler.
 const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
@@ -38,6 +65,38 @@ function hashPassword(email, password) {
     .digest('hex');
 }
 
+// ---- Sessions --------------------------------------------------------------
+// Signed, stateless cookies: the user is stored in the cookie and verified with
+// an HMAC. This works on Vercel, where each request may run in a new instance
+// (an in-memory session Map would lose logins).
+const SESSION_SECRET = process.env.SESSION_SECRET || 'vet-clinic-dev-secret-change-me';
+const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
+
+function sign(payload) {
+  return crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+}
+
+function createToken(user) {
+  const payload = Buffer.from(JSON.stringify(user)).toString('base64url');
+  return `${payload}.${sign(payload)}`;
+}
+
+function readToken(token) {
+  const [payload, signature] = String(token || '').split('.');
+  if (!payload || !signature) return null;
+
+  const expected = sign(payload);
+  const a = Buffer.from(signature);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+
+  try {
+    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch (_) {
+    return null;
+  }
+}
+
 function parseCookies(header) {
   const cookies = {};
   for (const part of String(header || '').split(';')) {
@@ -46,9 +105,6 @@ function parseCookies(header) {
   }
   return cookies;
 }
-
-// Sessions live in memory. Restarting the backend logs everyone out.
-const sessions = new Map();
 
 function publicUser(user) {
   return {
@@ -61,17 +117,21 @@ function publicUser(user) {
 }
 
 function startSession(res, user) {
-  const sid = crypto.randomBytes(24).toString('hex');
   const safe = publicUser(user);
-  sessions.set(sid, safe);
-  res.setHeader('Set-Cookie', `sid=${sid}; HttpOnly; Path=/; SameSite=Lax`);
+  const secure = process.env.VERCEL ? '; Secure' : '';
+  res.setHeader(
+    'Set-Cookie',
+    `sid=${createToken(safe)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_MAX_AGE}${secure}`
+  );
   return safe;
 }
 
 function endSession(req, res) {
-  const sid = parseCookies(req.headers.cookie).sid;
-  if (sid) sessions.delete(sid);
-  res.setHeader('Set-Cookie', 'sid=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax');
+  const secure = process.env.VERCEL ? '; Secure' : '';
+  res.setHeader(
+    'Set-Cookie',
+    `sid=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${secure}`
+  );
 }
 
 const isStaff = (user) =>
@@ -79,7 +139,7 @@ const isStaff = (user) =>
 
 app.use((req, res, next) => {
   const sid = parseCookies(req.headers.cookie).sid;
-  req.user = sid ? sessions.get(sid) || null : null;
+  req.user = sid ? readToken(sid) : null;
   next();
 });
 
@@ -147,5 +207,10 @@ app.use((error, req, res, next) => {
   res.status(error.status || 500).json({ error: error.message || 'Server error.' });
 });
 
-const port = Number(process.env.PORT) || 5000;
-app.listen(port, () => console.log(`Veterinary Clinic ready on http://localhost:${port}`));
+// Vercel imports the app from api/index.js; local runs start a server here.
+module.exports = app;
+
+if (require.main === module) {
+  const port = Number(process.env.PORT) || 5000;
+  app.listen(port, () => console.log(`Veterinary Clinic ready on http://localhost:${port}`));
+}
