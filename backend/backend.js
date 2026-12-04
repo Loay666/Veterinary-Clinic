@@ -174,7 +174,13 @@ app.use('/api/medicines', require('../features/medicines/medicines.api')(ctx));
 app.use('/api/billing', require('../features/billing/billing.api')(ctx));
 
 // ---- Static files ----------------------------------------------------------
-const ROOT = path.join(__dirname, '..');
+// Locally the repo root is next to backend/; on Vercel the included files are
+// resolved from the function's working directory.
+const fs = require('fs');
+const LOCAL_ROOT = path.join(__dirname, '..');
+const ROOT = fs.existsSync(path.join(LOCAL_ROOT, 'frontend'))
+  ? LOCAL_ROOT
+  : process.cwd();
 app.use(express.static(path.join(ROOT, 'frontend')));
 
 // Feature UI modules are public; the .api.js files are blocked.
