@@ -1,15 +1,18 @@
-
 # SHARED / Documentation
 
-| Document | Contents |
+| File | Contents |
 |---|---|
-| `Architecture.md` | member-oriented architecture, request flow, boundaries |
-| `Team-Responsibilities.md` | ownership matrix and per-folder mapping |
-| `Project-Structure.md` | full annotated tree (generated from the real repository) |
-| `Member-Dependencies.md` | dependency graph, integration order |
-| `Git-Workflow.md` | branches, PR rules, branch protection |
-| `Setup-Guide.md` | how to run the M4 slice |
-| `API-Conventions.md` | API format and rules |
+| `Project-Structure.md` | the real repository tree |
+| `API.md` | every HTTP endpoint, who can call it and the main fields |
+| `../Database/README.md` | the single schema and the demo credentials |
 
-Module-specific documentation lives inside each member folder (`Documentation/`).
-Cross-module database rules live in `Database-Integration/`.
+## The short version
+
+- One MySQL database: `veterinary_clinic_db`.
+- One backend: `backend/backend.js` (Express, MySQL pool, in-memory sessions).
+- Five feature folders: `features/auth-pets` (login + pets), `features/appointments`,
+  `features/medical-records`, `features/medicines`, `features/billing`.
+- Two interfaces: `frontend/admin.html` (doctor/admin) and `frontend/user.html` (pet owner).
+- One login page: `frontend/index.html` with Login and Create account.
+
+See the root `README.md` for setup and credentials.

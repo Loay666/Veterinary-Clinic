@@ -1,120 +1,163 @@
-# 🐾 Veterinary Clinic — Medicine Inventory
+# Veterinary Clinic
 
-A small university web project: a veterinary clinic medicine inventory built with **plain HTML, CSS and JavaScript**, a small **Node.js/Express** server and **MySQL**.
+A small veterinary clinic web app: **one MySQL database**, **one Express backend**, and **two
+role-based interfaces** (doctor/admin and pet owner). Plain HTML, CSS and JavaScript — no
+frameworks and no build step.
 
-No React, no build step, no complicated layers.
+## What it does
 
-## Features
+| Feature | Folder | Doctor / admin | Pet owner |
+|---|---|---|---|
+| Login, create account | `features/auth-pets/` | ✅ | ✅ |
+| Pets | `features/auth-pets/` | ✅ all pets | ✅ own pets |
+| Appointments | `features/appointments/` | ✅ manage / change status | ✅ book / cancel |
+| Medical records | `features/medical-records/` | ✅ visits, diagnoses, treatments | — |
+| Medicines | `features/medicines/` | ✅ stock, prices, expiry | — |
+| Billing | `features/billing/` | ✅ invoices, payments | — |
 
-- List all medicines and search by name or category
-- Add, edit and delete a medicine from one simple form
-- Update the stock number directly in the table
-- Low-stock (yellow) and out-of-stock (red) badges
-- Every stock change is saved as a signed movement in the database
+Everything is a **tab inside a dashboard**, not a separate page per action.
 
-## Tech stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | HTML + CSS + vanilla JavaScript |
-| Backend | Node.js + Express |
-| Database | MySQL (`mysql2`) |
-
-## Project structure
+## Repository layout
 
 ```text
 Veterinary-Clinic/
-├── package.json
+├── backend/
+│   └── backend.js                 the only backend file (Express + MySQL + sessions)
+├── features/
+│   ├── auth-pets/                 login/register + pets
+│   │   ├── auth.api.js
+│   │   ├── pets.api.js
+│   │   ├── auth.ui.js
+│   │   └── pets.ui.js
+│   ├── appointments/              booking, status changes
+│   ├── medical-records/           visits, diagnoses, treatments
+│   ├── medicines/                 catalogue + stock
+│   └── billing/                   invoices + payments
+├── frontend/
+│   ├── index.html                 login / create account
+│   ├── admin.html                 doctor dashboard (all feature tabs)
+│   ├── user.html                  pet-owner dashboard (pets + appointments)
+│   ├── app.js                     shared browser helpers
+│   └── style.css
+├── SHARED/
+│   └── Database/
+│       ├── Migrations/000_create_full_schema.sql   ← the only database file
+│       └── README.md
 ├── .env.example
-├── M4-Medicine-Inventory/        ← the working module
-│   ├── server.js                 the backend: Express + MySQL + all API routes
-│   ├── Frontend/                 index.html, style.css, app.js
-│   ├── Database/                 schema + demo data
-│   └── README.md
-├── M1-User-Pet-Management/       README only (not implemented)
-├── M2-Appointment-Scheduling/    README only (not implemented)
-├── M3-Medical-Records/           README only (not implemented)
-├── M5-Billing-Payment/           README only (not implemented)
-├── SHARED/                       reserved folders (READMEs only)
-└── Database-Integration/         ERD and migration order
+├── package.json
+└── README.md
 ```
 
-The **backend** is `M4-Medicine-Inventory/server.js`. One Express file creates the server,
-connects to MySQL and contains every API route. It also serves the static page, so the whole app
-runs with a single `npm start`.
+There are **no SQL files anywhere else**. Every feature uses the same database,
+`veterinary_clinic_db`.
 
-Only **M4** is implemented. M1, M2, M3 and M5 contain a short README only (no code yet).
+## 1. Install
 
-## Run it
+```bash
+npm install
+```
 
-1. Install dependencies:
+## 2. Create the database
 
-   ```bash
-   npm install
-   ```
+```bash
+mysql -u root -p < SHARED/Database/Migrations/000_create_full_schema.sql
+```
 
-2. Create the database and load the schema + demo data:
+The file creates the `veterinary_clinic_db` database, all tables and the demo data. It is safe to
+run again.
 
-   ```bash
-   mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS veterinary_clinic"
-   mysql -u root -p veterinary_clinic < M4-Medicine-Inventory/Database/Migrations/002_create_medicines.sql
-   mysql -u root -p veterinary_clinic < M4-Medicine-Inventory/Database/Seeds/002_medicines.sql
-   ```
+## 3. Configure the connection
 
-3. Create your `.env` from the example and set your MySQL password:
+```bash
+cp .env.example .env
+```
 
-   ```bash
-   cp .env.example .env
-   ```
+Then edit `.env`:
 
-4. Start the server:
+```ini
+PORT=5000
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=veterinary_clinic_db
+DB_USER=root
+DB_PASSWORD=your_password
+```
 
-   ```bash
-   npm start
-   ```
+## 4. Run
 
-5. Open <http://localhost:5000>
+```bash
+npm start
+```
 
-## API
+Open <http://localhost:5000>.
 
-| Method | Endpoint | Purpose |
+## Demo credentials
+
+These accounts are created by the seed section at the bottom of
+**`SHARED/Database/Migrations/000_create_full_schema.sql`** — look for the banner
+`DEMO USERS (credentials)`.
+
+| Role | Email | Password | Opens |
+|---|---|---|---|
+| Doctor / admin | `admin@vetclinic.local` | `admin123` | `admin.html` |
+| Veterinarian | `sara@vetclinic.local` | `vet123` | `admin.html` |
+| Pet owner | `ahmed@vetclinic.local` | `user123` | `user.html` |
+
+### Where to change them
+
+In `000_create_full_schema.sql`, find the `INSERT INTO users` block and edit the plain password
+inside `SHA2(...)`:
+
+```sql
+INSERT INTO users (user_id, full_name, email, password_hash, phone, role) VALUES
+  (1, 'Dr. Clinic Admin', 'admin@vetclinic.local',
+      SHA2(CONCAT('admin@vetclinic.local', ':admin123'), 256), '01000000001', 'ADMIN'),
+  ...
+```
+
+The email in the `CONCAT` and the email column must be identical. Run the SQL file again after
+editing it. New pet owners can also use **Create account** on the login page.
+
+> The password hash is demo-grade (`SHA-256` of `email:password`), not production security.
+
+## How the app works
+
+- `backend/backend.js` creates the MySQL pool, reads the `.env` file, keeps sessions in memory
+  (an HTTP-only cookie) and mounts one router per feature.
+- Every change made in the UI goes through the API and is written to MySQL immediately — there is
+  no local storage or fake data.
+- When the doctor sets an appointment to `COMPLETED`, a visit is created automatically, so it can
+  be recorded and billed.
+- Creating an invoice sells medicines: stock is reduced and a `DISPENSE` movement is logged.
+  Deleting that invoice returns the stock.
+
+## API (summary)
+
+| Method | Path | Who |
 |---|---|---|
-| GET | `/api/medicines?search=` | List / search medicines |
-| POST | `/api/medicines` | Add a medicine |
-| PUT | `/api/medicines/:id` | Update a medicine |
-| PATCH | `/api/medicines/:id/stock` | Set the stock number |
-| DELETE | `/api/medicines/:id` | Delete a medicine |
-
-Example body:
-
-```json
-{
-  "name": "Amoxicillin 250mg",
-  "category": "Antibiotic",
-  "price": 12.5,
-  "stock_quantity": 40,
-  "expiry_date": "2027-06-30",
-  "description": "Broad-spectrum antibiotic."
-}
-```
-
-## Database (normalized, 3NF)
-
-```text
-medicine_categories 1 ──< medicines 1 ──< stock_movements
-                              │
-                              └── v_medicine_stock (view)
-```
-
-- `medicine_categories` — one row per category (no repeated category names).
-- `medicines` — medicine details, linked to a category by `category_id`.
-- `stock_movements` — every stock change as a signed `change_qty` (+ / −).
-- `v_medicine_stock` — read-only view that calculates `stock_quantity = SUM(change_qty)`.
-
-The current stock is **never stored twice**: setting a new stock value inserts a movement, so the sum of movements is always the real stock.
+| `POST` | `/api/auth/register` | public |
+| `POST` | `/api/auth/login` | public |
+| `POST` | `/api/auth/logout` | logged in |
+| `GET` | `/api/auth/me` | logged in |
+| `GET` | `/api/auth/users?role=OWNER` | staff |
+| `GET/POST` | `/api/pets` | logged in |
+| `PUT/DELETE` | `/api/pets/:id` | owner / staff |
+| `GET/POST` | `/api/appointments` | logged in |
+| `PATCH` | `/api/appointments/:id` | owner (cancel) / staff |
+| `GET/POST` | `/api/records` | staff |
+| `DELETE` | `/api/records/:id` | staff |
+| `GET/POST` | `/api/medicines` | staff |
+| `PUT/DELETE` | `/api/medicines/:id` | staff |
+| `PATCH` | `/api/medicines/:id/stock` | staff |
+| `GET` | `/api/billing/services` | staff |
+| `GET/POST` | `/api/billing/invoices` | staff |
+| `GET` | `/api/billing/invoices/:id` | staff |
+| `POST` | `/api/billing/invoices/:id/payments` | staff |
+| `PATCH` | `/api/billing/invoices/:id/status` | staff |
+| `DELETE` | `/api/billing/invoices/:id` | staff |
 
 ## Notes
 
-- Authentication is not implemented yet (that belongs to M1). The M4 routes are open locally.
-- The site and the API run on the same server, so there is no CORS or second dev server.
-- No secrets are committed; `.env` is ignored by Git.
+- Run the SQL file once before `npm start`; the backend does not create tables.
+- Sessions are in memory, so restarting the backend logs users out.
+- The app uses relative URLs only, so it can be deployed behind a normal web host later.

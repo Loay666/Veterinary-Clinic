@@ -1,62 +1,47 @@
 # Contributing
 
-> **M4 — Medicine Inventory is implemented.** The other member folders contain a README only.
+This repository uses **features**, not member modules. Every folder under `features/` owns one
+vertical slice: its API routes, its browser UI, and the tables it reads from the single shared
+database.
 
-## 1. One member, one folder
+## Rules
 
-| Member | Folder | Branch | Status |
-|---|---|---|---|
-| M1 | `M1-User-Pet-Management/` | `feature/M1-user-pet` | not implemented |
-| M2 | `M2-Appointment-Scheduling/` | `feature/M2-appointments` | not implemented |
-| M3 | `M3-Medical-Records/` | `feature/M3-medical-records` | not implemented |
-| M4 | `M4-Medicine-Inventory/` | `feature/M4-medicine` | **implemented** |
-| M5 | `M5-Billing-Payment/` | `feature/M5-billing` | not implemented |
-| SHARED | `SHARED/`, `Database-Integration/`, `.github/`, root files | reviewed PRs | shared |
+1. **One database.** All features use `veterinary_clinic_db`. The only SQL file is
+   `SHARED/Database/Migrations/000_create_full_schema.sql`; never add another `.sql` file.
+2. **Keep it simple.** Plain HTML/CSS/JS and a small Express router. No frameworks, no build step.
+3. **One backend.** New routes are mounted in `backend/backend.js`; do not create another server.
+4. **Feature folder = feature code.** Put the router in `<feature>.api.js` and the browser code in
+   `<feature>.ui.js` inside the matching `features/` folder.
+5. **No secrets.** `.env` stays local; `.env.example` is the template.
+6. **Update the README** if you add a feature or an endpoint.
 
-Rules:
+## Adding a feature
 
-- Write only inside your own module folder.
-- Never edit another member's folder; open an issue instead.
-- Shared changes: small PR, one reviewer, clearly justified.
+```text
+features/my-feature/
+├── my-feature.api.js     module.exports = (ctx) => { ... return router; }
+└── my-feature.ui.js      FeatureUI['my-feature'] = { async render(panel) { ... } }
+```
 
-## 2. Branches
+Then:
+
+- mount it in `backend/backend.js` with `app.use('/api/my-feature', require('../features/my-feature/my-feature.api')(ctx));`
+- add its UI script to `frontend/admin.html` (and `user.html` only if owners should see it)
+- add a tab button with `data-feature="my-feature"`
+- add the tables to `000_create_full_schema.sql` if needed.
+
+## Branches
 
 | Branch | Purpose |
 |---|---|
 | `main` | stable deliverable |
-| `develop` | integration (all PRs target here) |
-| `feature/M1-user-pet` … `feature/M5-billing` | one branch per member |
+| `develop` | integration |
+| `feature/...` | one feature at a time |
 
-```bash
-git checkout develop
-git pull origin develop
-git checkout feature/M2-appointments
-git merge develop
-```
-
-Full workflow: [SHARED/Documentation/Git-Workflow.md](SHARED/Documentation/Git-Workflow.md)
-
-## 3. Pull requests
-
-- Target `develop`, never `main` directly.
-- Use the PR template in `.github/PULL_REQUEST_TEMPLATE/`.
-- State the module, list touched paths, link the issue.
-- No secrets, no `.env`, no `node_modules`, no build output.
-
-## 4. Adding code
-
-1. Keep the same simple style as M4: plain HTML/CSS/JS and a small Express server in your folder.
-2. Add a migration/seed with the next free number (see `Database-Integration/`).
-3. Add an owner tag in the first line comment, e.g. `// [M3] ...`.
-4. Update your module `README.md`.
-5. Update `SHARED/Documentation/Project-Structure.md` when files are added or moved.
-
-## 5. Commits
-
-Conventional Commits with the module scope:
+Commits use a short scope, for example:
 
 ```text
-feat(M2): appointment booking endpoint
-fix(M1): refresh token rotation
-docs(shared): update project structure
+feat(billing): record partial payments
+fix(pets): keep owner when editing
+docs: update the API table
 ```

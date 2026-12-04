@@ -1,14 +1,46 @@
 # SHARED / Database
 
-> **Complete schema implemented in `Migrations/000_create_full_schema.sql`.**
+The whole application uses **one** database, `veterinary_clinic_db`.
 
-One MySQL database (`veterinary_clinic_db`) covering all 5 modules — 13 tables:
-users, pets, appointments, visits, medical_records, diagnoses, medicines,
-treatments, medicine_transactions, services, invoices, invoice_items, payments.
-
-Per-module schemas (currently only M4 has its own) live in each module's
-`Database/` folder. Migration order if modules are assembled separately:
+The only data file in the repository is:
 
 ```text
-001 M1 -> 002 M4 -> 003 M2 -> 004 M3 -> 005 M5
+SHARED/Database/Migrations/000_create_full_schema.sql
 ```
+
+It contains:
+
+1. `CREATE DATABASE IF NOT EXISTS veterinary_clinic_db` and `USE veterinary_clinic_db`
+2. every table (users, pets, appointments, visits, medical records, diagnoses, treatments,
+   medicines, medicine transactions, services, invoices, invoice items, payments)
+3. the demo seed (pets, appointments, records, medicines, services, invoices, payments)
+4. the **demo user accounts** with their password hashes
+
+## Run it
+
+```bash
+mysql -u root -p < SHARED/Database/Migrations/000_create_full_schema.sql
+```
+
+The file is safe to run more than once.
+
+## Demo accounts
+
+Look for the banner `DEMO USERS (credentials)` near the bottom of the file.
+
+| Role | Email | Password |
+|---|---|---|
+| Doctor / admin | `admin@vetclinic.local` | `admin123` |
+| Veterinarian | `sara@vetclinic.local` | `vet123` |
+| Pet owner | `ahmed@vetclinic.local` | `user123` |
+
+To change a password, edit the plain text inside the matching
+`SHA2(CONCAT('email', ':password'), 256)` call and run the file again.
+
+## Rules
+
+- Do not add another `.sql` file anywhere else in the repository.
+- Do not create a second database.
+- Any schema change belongs in `000_create_full_schema.sql` (or a new numbered file **in this same
+  folder** if the project ever needs versioned migrations).
+- The backend expects the database name from `.env` (`DB_NAME`). Keep it `veterinary_clinic_db`.

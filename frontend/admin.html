@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veterinary Clinic — Admin</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="admin">
+  <header class="topbar">
+    <div class="brand">🐾 <strong>Veterinary Clinic</strong> <span class="tag">Doctor / Admin</span></div>
+    <div class="who">
+      <span id="user-name"></span>
+      <span class="role" id="user-role"></span>
+      <button id="logout" class="small secondary">Logout</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-feature="pets">Pets</button>
+    <button data-feature="appointments">Appointments</button>
+    <button data-feature="records">Medical records</button>
+    <button data-feature="medicines">Medicines</button>
+    <button data-feature="billing">Billing</button>
+  </nav>
+
+  <main id="dashboard">
+    <section id="panel" class="panel"></section>
+  </main>
+
+  <dialog id="dialog"><form id="dialog-form" method="dialog"><h2 id="dialog-title"></h2></form></dialog>
+  <div id="toast" class="toast"></div>
+
+  <script src="/features/auth-pets/pets.ui.js"></script>
+  <script src="/features/appointments/appointments.ui.js"></script>
+  <script src="/features/medical-records/records.ui.js"></script>
+  <script src="/features/medicines/medicines.ui.js"></script>
+  <script src="/features/billing/billing.ui.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

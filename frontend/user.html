@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veterinary Clinic — My pets</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="user">
+  <header class="topbar">
+    <div class="brand">🐾 <strong>Veterinary Clinic</strong> <span class="tag">Pet owner</span></div>
+    <div class="who">
+      <span id="user-name"></span>
+      <span class="role" id="user-role"></span>
+      <button id="logout" class="small secondary">Logout</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-feature="pets">My pets</button>
+    <button data-feature="appointments">Book appointment</button>
+  </nav>
+
+  <main id="dashboard">
+    <section id="panel" class="panel"></section>
+  </main>
+
+  <dialog id="dialog"><form id="dialog-form" method="dialog"><h2 id="dialog-title"></h2></form></dialog>
+  <div id="toast" class="toast"></div>
+
+  <script src="/features/auth-pets/pets.ui.js"></script>
+  <script src="/features/appointments/appointments.ui.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

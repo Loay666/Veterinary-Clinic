@@ -1,16 +1,15 @@
-# [SHARED] CI workflow.
-# The other modules are still empty placeholders, so this only checks the runnable M4 slice.
+# CI: syntax check for the single backend and every browser script.
 name: CI
 
 on:
   push:
-    branches: [main, develop, 'feature/**']
+    branches: [main, develop]
   pull_request:
     branches: [develop]
 
 jobs:
   check:
-    name: Scaffold + syntax check
+    name: Syntax check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -22,19 +21,21 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Verify member folders and documentation
-        run: |
-          test -f README.md
-          test -f SHARED/Documentation/Project-Structure.md
-          test -f Database-Integration/ERD/ERD.md
-          for m in M1-User-Pet-Management M2-Appointment-Scheduling M3-Medical-Records M4-Medicine-Inventory M5-Billing-Payment; do
-            test -f "$m/README.md"
-          done
-
       - name: Install dependencies
         run: npm ci
 
+      - name: Check required files
+        run: |
+          test -f README.md
+          test -f backend/backend.js
+          test -f SHARED/Database/Migrations/000_create_full_schema.sql
+          test -f features/auth-pets/auth.api.js
+          test -f features/appointments/appointments.api.js
+          test -f features/medical-records/records.api.js
+          test -f features/medicines/medicines.api.js
+          test -f features/billing/billing.api.js
+
       - name: Syntax check
         run: |
-          node --check M4-Medicine-Inventory/server.js
-          node --check M4-Medicine-Inventory/Frontend/app.js
+          node --check backend/backend.js
+          for file in $(find features frontend -name '*.js'); do node --check "$file"; done
