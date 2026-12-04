@@ -43,13 +43,13 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
     '/',
     wrap(async (req, res) => {
       const search = String(req.query.search || '').trim();
-      const [rows] = await db.query(
+      const result = await db.query(
         `SELECT * FROM medicines
-         ${search ? 'WHERE medicine_name LIKE ? OR description LIKE ?' : ''}
+         ${search ? 'WHERE medicine_name ILIKE $1 OR description ILIKE $1' : ''}
          ORDER BY medicine_name`,
-        search ? [`%${search}%`, `%${search}%`] : []
+        search ? [`%${search}%`] : []
       );
-      res.json(rows);
+      res.json(result.rows);
     })
   );
 
@@ -57,13 +57,14 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
     '/',
     wrap(async (req, res) => {
       const medicine = readMedicine(req.body);
-      const conn = await db.getConnection();
+      const conn = await db.connect();
       try {
-        await conn.beginTransaction();
-        const [result] = await conn.query(
+        await conn.query('BEGIN');
+        const created = await conn.query(
           `INSERT INTO medicines
              (medicine_name, description, unit_price, stock_quantity, reorder_level, expiry_date)
-           VALUES (?, ?, ?, ?, ?, ?)`,
+           VALUES ($1, $2, $3, $4, $5, $6)
+           RETURNING *`,
           [
             medicine.medicine_name,
             medicine.description,
@@ -77,17 +78,14 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
           await conn.query(
             `INSERT INTO medicine_transactions
                (medicine_id, user_id, transaction_type, quantity, notes)
-             VALUES (?, ?, 'STOCK_IN', ?, 'Opening stock')`,
-            [result.insertId, req.user.user_id, medicine.stock_quantity]
+             VALUES ($1, $2, 'STOCK_IN', $3, 'Opening stock')`,
+            [created.rows[0].medicine_id, req.user.user_id, medicine.stock_quantity]
           );
         }
-        await conn.commit();
-        const [rows] = await db.query('SELECT * FROM medicines WHERE medicine_id = ?', [
-          result.insertId,
-        ]);
-        res.status(201).json(rows[0]);
+        await conn.query('COMMIT');
+        res.status(201).json(created.rows[0]);
       } catch (error) {
-        await conn.rollback();
+        await conn.query('ROLLBACK');
         throw error;
       } finally {
         conn.release();
@@ -98,18 +96,19 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
   router.put(
     '/:id',
     wrap(async (req, res) => {
-      const [rows] = await db.query('SELECT * FROM medicines WHERE medicine_id = ?', [
+      const found = await db.query('SELECT * FROM medicines WHERE medicine_id = $1', [
         req.params.id,
       ]);
-      const current = rows[0];
+      const current = found.rows[0];
       if (!current) throw fail(404, 'Medicine not found.');
 
       const medicine = readMedicine(req.body);
-      await db.query(
+      const updated = await db.query(
         `UPDATE medicines
-         SET medicine_name = ?, description = ?, unit_price = ?,
-             stock_quantity = ?, reorder_level = ?, expiry_date = ?
-         WHERE medicine_id = ?`,
+         SET medicine_name = $1, description = $2, unit_price = $3,
+             stock_quantity = $4, reorder_level = $5, expiry_date = $6
+         WHERE medicine_id = $7
+         RETURNING *`,
         [
           medicine.medicine_name,
           medicine.description,
@@ -126,7 +125,7 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
         await db.query(
           `INSERT INTO medicine_transactions
              (medicine_id, user_id, transaction_type, quantity, notes)
-           VALUES (?, ?, 'ADJUSTMENT', ?, ?)`,
+           VALUES ($1, $2, 'ADJUSTMENT', $3, $4)`,
           [
             req.params.id,
             req.user.user_id,
@@ -136,20 +135,17 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
         );
       }
 
-      const [updated] = await db.query('SELECT * FROM medicines WHERE medicine_id = ?', [
-        req.params.id,
-      ]);
-      res.json(updated[0]);
+      res.json(updated.rows[0]);
     })
   );
 
   router.patch(
     '/:id/stock',
     wrap(async (req, res) => {
-      const [rows] = await db.query('SELECT * FROM medicines WHERE medicine_id = ?', [
+      const found = await db.query('SELECT * FROM medicines WHERE medicine_id = $1', [
         req.params.id,
       ]);
-      const current = rows[0];
+      const current = found.rows[0];
       if (!current) throw fail(404, 'Medicine not found.');
 
       const type = String(req.body.type || 'ADJUSTMENT').toUpperCase();
@@ -167,10 +163,10 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
       if (newStock < 0) throw fail(400, 'Not enough stock for this operation.');
 
       const delta = Math.abs(newStock - Number(current.stock_quantity));
-      const conn = await db.getConnection();
+      const conn = await db.connect();
       try {
-        await conn.beginTransaction();
-        await conn.query('UPDATE medicines SET stock_quantity = ? WHERE medicine_id = ?', [
+        await conn.query('BEGIN');
+        await conn.query('UPDATE medicines SET stock_quantity = $1 WHERE medicine_id = $2', [
           newStock,
           req.params.id,
         ]);
@@ -178,7 +174,7 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
           await conn.query(
             `INSERT INTO medicine_transactions
                (medicine_id, user_id, transaction_type, quantity, notes)
-             VALUES (?, ?, ?, ?, ?)`,
+             VALUES ($1, $2, $3, $4, $5)`,
             [
               req.params.id,
               req.user.user_id,
@@ -188,13 +184,13 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
             ]
           );
         }
-        await conn.commit();
-        const [updated] = await db.query('SELECT * FROM medicines WHERE medicine_id = ?', [
+        await conn.query('COMMIT');
+        const updated = await db.query('SELECT * FROM medicines WHERE medicine_id = $1', [
           req.params.id,
         ]);
-        res.json(updated[0]);
+        res.json(updated.rows[0]);
       } catch (error) {
-        await conn.rollback();
+        await conn.query('ROLLBACK');
         throw error;
       } finally {
         conn.release();
@@ -205,10 +201,11 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
   router.delete(
     '/:id',
     wrap(async (req, res) => {
-      const [result] = await db.query('DELETE FROM medicines WHERE medicine_id = ?', [
-        req.params.id,
-      ]);
-      if (!result.affectedRows) throw fail(404, 'Medicine not found.');
+      const deleted = await db.query(
+        'DELETE FROM medicines WHERE medicine_id = $1 RETURNING medicine_id',
+        [req.params.id]
+      );
+      if (!deleted.rows[0]) throw fail(404, 'Medicine not found.');
       res.json({ ok: true });
     })
   );

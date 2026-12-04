@@ -8,8 +8,8 @@
 
 ## The short version
 
-- One MySQL database: `veterinary_clinic_db`.
-- One backend: `backend/backend.js` (Express, MySQL pool, signed-cookie sessions).
+- One PostgreSQL database: `veterinary_clinic_db`.
+- One backend: `backend/backend.js` (Express, PostgreSQL pool, signed-cookie sessions).
   `api/index.js` is only the Vercel serverless entry that exports the same app.
 - Five feature folders: `features/auth-pets` (login + pets), `features/appointments`,
   `features/medical-records`, `features/medicines`, `features/billing`.

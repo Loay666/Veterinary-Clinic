@@ -7,9 +7,9 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
            o.full_name AS owner_name,
            vet.full_name AS veterinarian_name,
            mr.medical_notes, mr.allergies,
-           (SELECT GROUP_CONCAT(d.diagnosis_name SEPARATOR ', ')
+           (SELECT string_agg(d.diagnosis_name, ', ')
               FROM diagnoses d WHERE d.visit_id = v.visit_id) AS diagnoses,
-           (SELECT GROUP_CONCAT(t.treatment_description SEPARATOR '; ')
+           (SELECT string_agg(t.treatment_description, '; ')
               FROM treatments t WHERE t.visit_id = v.visit_id) AS treatments,
            (SELECT i.invoice_id FROM invoices i WHERE i.visit_id = v.visit_id LIMIT 1) AS invoice_id
     FROM visits v
@@ -28,8 +28,8 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
     '/',
     requireStaff,
     wrap(async (req, res) => {
-      const [rows] = await db.query(`${SELECT} ORDER BY v.visit_date DESC`);
-      res.json(rows);
+      const result = await db.query(`${SELECT} ORDER BY v.visit_date DESC`);
+      res.json(result.rows);
     })
   );
 
@@ -40,35 +40,35 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
       const pet_id = Number(req.body.pet_id);
       if (!Number.isInteger(pet_id) || pet_id <= 0) throw fail(400, 'Choose a pet.');
 
-      const [pets] = await db.query('SELECT pet_id FROM pets WHERE pet_id = ?', [pet_id]);
-      if (!pets[0]) throw fail(404, 'Pet not found.');
+      const pets = await db.query('SELECT pet_id FROM pets WHERE pet_id = $1', [pet_id]);
+      if (!pets.rows[0]) throw fail(404, 'Pet not found.');
 
       const appointment_id = req.body.appointment_id ? Number(req.body.appointment_id) : null;
       if (appointment_id) {
-        const [appointments] = await db.query(
-          'SELECT * FROM appointments WHERE appointment_id = ?',
+        const appointments = await db.query(
+          'SELECT * FROM appointments WHERE appointment_id = $1',
           [appointment_id]
         );
-        if (!appointments[0]) throw fail(404, 'Appointment not found.');
-        if (appointments[0].pet_id !== pet_id) {
+        if (!appointments.rows[0]) throw fail(404, 'Appointment not found.');
+        if (appointments.rows[0].pet_id !== pet_id) {
           throw fail(400, 'That appointment belongs to another pet.');
         }
-        const [existing] = await db.query(
-          'SELECT visit_id FROM visits WHERE appointment_id = ?',
-          [appointment_id]
-        );
-        if (existing[0]) throw fail(409, 'This appointment already has a visit.');
+        const existing = await db.query('SELECT visit_id FROM visits WHERE appointment_id = $1', [
+          appointment_id,
+        ]);
+        if (existing.rows[0]) throw fail(409, 'This appointment already has a visit.');
       }
 
       const veterinarian_id = Number(req.body.veterinarian_id) || req.user.user_id;
       const visit_date = toMysqlDate(req.body.visit_date) || new Date();
 
-      const conn = await db.getConnection();
+      const conn = await db.connect();
       try {
-        await conn.beginTransaction();
-        const [result] = await conn.query(
+        await conn.query('BEGIN');
+        const created = await conn.query(
           `INSERT INTO visits (appointment_id, pet_id, veterinarian_id, visit_date, notes)
-           VALUES (?, ?, ?, ?, ?)`,
+           VALUES ($1, $2, $3, $4, $5)
+           RETURNING visit_id`,
           [
             appointment_id,
             pet_id,
@@ -77,10 +77,10 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
             String(req.body.notes || '').trim() || null,
           ]
         );
-        const visitId = result.insertId;
+        const visitId = created.rows[0].visit_id;
 
         await conn.query(
-          'INSERT INTO medical_records (visit_id, medical_notes, allergies) VALUES (?, ?, ?)',
+          'INSERT INTO medical_records (visit_id, medical_notes, allergies) VALUES ($1, $2, $3)',
           [
             visitId,
             String(req.body.medical_notes || '').trim() || null,
@@ -91,7 +91,7 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
         const diagnosis_name = String(req.body.diagnosis_name || '').trim();
         if (diagnosis_name) {
           await conn.query(
-            'INSERT INTO diagnoses (visit_id, diagnosis_name, description) VALUES (?, ?, ?)',
+            'INSERT INTO diagnoses (visit_id, diagnosis_name, description) VALUES ($1, $2, $3)',
             [
               visitId,
               diagnosis_name,
@@ -105,7 +105,7 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
           await conn.query(
             `INSERT INTO treatments
                (visit_id, medicine_id, treatment_description, dosage, duration)
-             VALUES (?, ?, ?, ?, ?)`,
+             VALUES ($1, $2, $3, $4, $5)`,
             [
               visitId,
               req.body.medicine_id ? Number(req.body.medicine_id) : null,
@@ -116,11 +116,11 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
           );
         }
 
-        await conn.commit();
-        const [rows] = await db.query(`${SELECT} WHERE v.visit_id = ?`, [visitId]);
-        res.status(201).json(rows[0]);
+        await conn.query('COMMIT');
+        const result = await db.query(`${SELECT} WHERE v.visit_id = $1`, [visitId]);
+        res.status(201).json(result.rows[0]);
       } catch (error) {
-        await conn.rollback();
+        await conn.query('ROLLBACK');
         throw error;
       } finally {
         conn.release();
@@ -132,25 +132,27 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
     '/:id',
     requireStaff,
     wrap(async (req, res) => {
-      const [rows] = await db.query('SELECT visit_id FROM visits WHERE visit_id = ?', [req.params.id]);
-      if (!rows[0]) throw fail(404, 'Visit not found.');
-
-      const [invoices] = await db.query('SELECT invoice_id FROM invoices WHERE visit_id = ?', [
+      const found = await db.query('SELECT visit_id FROM visits WHERE visit_id = $1', [
         req.params.id,
       ]);
-      if (invoices[0]) throw fail(409, 'Delete the invoice for this visit first.');
+      if (!found.rows[0]) throw fail(404, 'Visit not found.');
 
-      const conn = await db.getConnection();
+      const invoices = await db.query('SELECT invoice_id FROM invoices WHERE visit_id = $1', [
+        req.params.id,
+      ]);
+      if (invoices.rows[0]) throw fail(409, 'Delete the invoice for this visit first.');
+
+      const conn = await db.connect();
       try {
-        await conn.beginTransaction();
-        await conn.query('DELETE FROM diagnoses WHERE visit_id = ?', [req.params.id]);
-        await conn.query('DELETE FROM treatments WHERE visit_id = ?', [req.params.id]);
-        await conn.query('DELETE FROM medical_records WHERE visit_id = ?', [req.params.id]);
-        await conn.query('DELETE FROM visits WHERE visit_id = ?', [req.params.id]);
-        await conn.commit();
+        await conn.query('BEGIN');
+        await conn.query('DELETE FROM diagnoses WHERE visit_id = $1', [req.params.id]);
+        await conn.query('DELETE FROM treatments WHERE visit_id = $1', [req.params.id]);
+        await conn.query('DELETE FROM medical_records WHERE visit_id = $1', [req.params.id]);
+        await conn.query('DELETE FROM visits WHERE visit_id = $1', [req.params.id]);
+        await conn.query('COMMIT');
         res.json({ ok: true });
       } catch (error) {
-        await conn.rollback();
+        await conn.query('ROLLBACK');
         throw error;
       } finally {
         conn.release();

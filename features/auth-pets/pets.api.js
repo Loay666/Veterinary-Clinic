@@ -36,15 +36,15 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
     requireAuth,
     wrap(async (req, res) => {
       const staff = isStaff(req.user);
-      const [rows] = await db.query(
+      const result = await db.query(
         `SELECT p.*, u.full_name AS owner_name, u.email AS owner_email
          FROM pets p
          JOIN users u ON u.user_id = p.owner_id
-         ${staff ? '' : 'WHERE p.owner_id = ?'}
+         ${staff ? '' : 'WHERE p.owner_id = $1'}
          ORDER BY p.pet_name`,
         staff ? [] : [req.user.user_id]
       );
-      res.json(rows);
+      res.json(result.rows);
     })
   );
 
@@ -61,9 +61,10 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
         throw fail(400, 'Choose a valid owner.');
       }
 
-      const [result] = await db.query(
+      const created = await db.query(
         `INSERT INTO pets (owner_id, pet_name, species, breed, gender, date_of_birth, weight, notes)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         RETURNING *`,
         [
           owner_id,
           pet.pet_name,
@@ -75,8 +76,7 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
           pet.notes,
         ]
       );
-      const [rows] = await db.query('SELECT * FROM pets WHERE pet_id = ?', [result.insertId]);
-      res.status(201).json(rows[0]);
+      res.status(201).json(created.rows[0]);
     })
   );
 
@@ -84,8 +84,8 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
     '/:id',
     requireAuth,
     wrap(async (req, res) => {
-      const [rows] = await db.query('SELECT * FROM pets WHERE pet_id = ?', [req.params.id]);
-      const pet = rows[0];
+      const found = await db.query('SELECT * FROM pets WHERE pet_id = $1', [req.params.id]);
+      const pet = found.rows[0];
       if (!pet) throw fail(404, 'Pet not found.');
       if (!canTouch(req.user, pet)) throw fail(403, 'This pet belongs to another owner.');
 
@@ -93,11 +93,12 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
       const owner_id =
         isStaff(req.user) && req.body.owner_id ? Number(req.body.owner_id) : pet.owner_id;
 
-      await db.query(
+      const updated = await db.query(
         `UPDATE pets
-         SET owner_id = ?, pet_name = ?, species = ?, breed = ?, gender = ?,
-             date_of_birth = ?, weight = ?, notes = ?
-         WHERE pet_id = ?`,
+         SET owner_id = $1, pet_name = $2, species = $3, breed = $4, gender = $5,
+             date_of_birth = $6, weight = $7, notes = $8
+         WHERE pet_id = $9
+         RETURNING *`,
         [
           owner_id,
           next.pet_name,
@@ -110,8 +111,7 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
           req.params.id,
         ]
       );
-      const [updated] = await db.query('SELECT * FROM pets WHERE pet_id = ?', [req.params.id]);
-      res.json(updated[0]);
+      res.json(updated.rows[0]);
     })
   );
 
@@ -119,12 +119,12 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
     '/:id',
     requireAuth,
     wrap(async (req, res) => {
-      const [rows] = await db.query('SELECT * FROM pets WHERE pet_id = ?', [req.params.id]);
-      const pet = rows[0];
+      const found = await db.query('SELECT * FROM pets WHERE pet_id = $1', [req.params.id]);
+      const pet = found.rows[0];
       if (!pet) throw fail(404, 'Pet not found.');
       if (!canTouch(req.user, pet)) throw fail(403, 'This pet belongs to another owner.');
 
-      await db.query('DELETE FROM pets WHERE pet_id = ?', [req.params.id]);
+      await db.query('DELETE FROM pets WHERE pet_id = $1', [req.params.id]);
       res.json({ ok: true });
     })
   );

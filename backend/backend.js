@@ -1,51 +1,50 @@
 // Veterinary Clinic - the only backend file.
-// Express + MySQL pool + signed session cookie + all feature routers.
+// Express + PostgreSQL pool + signed session cookie + all feature routers.
 // Local:  npm start   ->  http://localhost:5000
 // Vercel: api/index.js exports this app (no listen needed).
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
-const mysql = require('mysql2/promise');
+const { Pool, types } = require('pg');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const app = express();
 app.use(express.json());
 
+// Keep DATE / TIMESTAMP values as plain strings (same behaviour as before),
+// so the API returns "2026-12-05 10:00:00" and the browser shows local time.
+types.setTypeParser(1082, (value) => value); // date
+types.setTypeParser(1114, (value) => value); // timestamp without time zone
+types.setTypeParser(1184, (value) => value); // timestamp with time zone
+
 // ---- Database connection ---------------------------------------------------
-// Locally: DB_HOST / DB_PORT / DB_USER / DB_PASSWORD / DB_NAME from .env.
-// Hosted (Vercel): set DATABASE_URL to a mysql://... connection string.
+// Locally: PG* / DB_* variables from .env.
+// Hosted (Vercel): set DATABASE_URL to a postgres://... connection string.
 function databaseConfig() {
   const url = process.env.DATABASE_URL || process.env.DB_URL;
   const useSsl = url ? process.env.DB_SSL !== 'false' : process.env.DB_SSL === 'true';
-  const ssl = useSsl ? { rejectUnauthorized: false } : undefined;
 
   if (url) {
-    const parsed = new URL(url);
     return {
-      host: parsed.hostname,
-      port: Number(parsed.port) || 3306,
-      user: decodeURIComponent(parsed.username),
-      password: decodeURIComponent(parsed.password),
-      database: decodeURIComponent(parsed.pathname.replace(/^\//, '')),
-      connectionLimit: 2,
-      dateStrings: true, // keep DATE/DATETIME values as strings (no timezone shift)
-      ...(ssl ? { ssl } : {}),
+      connectionString: url,
+      max: 2,
+      ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
     };
   }
 
   return {
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'veterinary_clinic_db',
-    connectionLimit: 2,
-    dateStrings: true,
-    ...(ssl ? { ssl } : {}),
+    host: process.env.DB_HOST || process.env.PGHOST || '127.0.0.1',
+    port: Number(process.env.DB_PORT || process.env.PGPORT) || 5432,
+    user: process.env.DB_USER || process.env.PGUSER || 'postgres',
+    password: process.env.DB_PASSWORD || process.env.PGPASSWORD || '',
+    database: process.env.DB_NAME || process.env.PGDATABASE || 'veterinary_clinic_db',
+    max: 2,
+    ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   };
 }
 
-const db = mysql.createPool(databaseConfig());
+const db = new Pool(databaseConfig());
+db.on('error', (error) => console.error('Database pool error:', error.message));
 
 // Send async errors to the error handler.
 const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
@@ -57,7 +56,7 @@ function fail(status, message) {
 }
 
 // Demo-grade password hash: SHA-256 of "email:password".
-// The SQL seed uses the same formula: SHA2(CONCAT(email, ':', password), 256).
+// The SQL seed stores the same hex digest (see 000_create_full_schema.sql).
 function hashPassword(email, password) {
   return crypto
     .createHash('sha256')
@@ -198,17 +197,17 @@ app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
 // Friendly errors instead of stack traces.
 app.use((error, req, res, next) => {
   console.error(error.message);
-  if (error.code === 'ER_DUP_ENTRY') {
+  if (error.code === '23505') {
     return res.status(409).json({ error: 'That record already exists.' });
   }
-  if (error.code === 'ER_NO_REFERENCED_ROW_2') {
-    return res.status(400).json({ error: 'A referenced record does not exist.' });
+  if (error.code === '23503') {
+    return res.status(409).json({ error: 'This record is used elsewhere or references a missing record.' });
   }
-  if (error.code === 'ER_ROW_IS_REFERENCED_2') {
-    return res.status(409).json({ error: 'This record is used elsewhere and cannot be deleted.' });
+  if (error.code === '23514' || error.code === '22P02') {
+    return res.status(400).json({ error: 'Some of the submitted values are not valid.' });
   }
-  if (error.code === 'ECONNREFUSED' || error.code === 'ENOTFOUND') {
-    return res.status(503).json({ error: 'Cannot connect to MySQL. Is the server running?' });
+  if (['ECONNREFUSED', 'ENOTFOUND', 'ETIMEDOUT', '57P01'].includes(error.code)) {
+    return res.status(503).json({ error: 'Cannot connect to PostgreSQL. Is the database running?' });
   }
   res.status(error.status || 500).json({ error: error.message || 'Server error.' });
 });

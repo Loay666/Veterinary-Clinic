@@ -29,15 +29,14 @@ module.exports = ({
         throw fail(400, 'Password must be at least 6 characters.');
       }
 
-      const [existing] = await db.query('SELECT user_id FROM users WHERE email = ?', [email]);
-      if (existing[0]) throw fail(409, 'This email is already registered. Try logging in.');
+      const existing = await db.query('SELECT user_id FROM users WHERE email = $1', [email]);
+      if (existing.rows[0]) throw fail(409, 'This email is already registered. Try logging in.');
 
-      const [result] = await db.query(
-        "INSERT INTO users (full_name, email, password_hash, phone, role) VALUES (?, ?, ?, ?, 'OWNER')",
+      const created = await db.query(
+        "INSERT INTO users (full_name, email, password_hash, phone, role) VALUES ($1, $2, $3, $4, 'OWNER') RETURNING *",
         [full_name, email, hashPassword(email, password), phone]
       );
-      const [rows] = await db.query('SELECT * FROM users WHERE user_id = ?', [result.insertId]);
-      res.status(201).json(startSession(res, rows[0]));
+      res.status(201).json(startSession(res, created.rows[0]));
     })
   );
 
@@ -48,11 +47,11 @@ module.exports = ({
       const password = String(req.body.password || '');
       if (!email || !password) throw fail(400, 'Email and password are required.');
 
-      const [rows] = await db.query(
-        'SELECT * FROM users WHERE email = ? AND is_active = 1',
+      const result = await db.query(
+        'SELECT * FROM users WHERE email = $1 AND is_active = TRUE',
         [email]
       );
-      const user = rows[0];
+      const user = result.rows[0];
       if (!user || user.password_hash !== hashPassword(email, password)) {
         throw fail(401, 'Wrong email or password.');
       }
@@ -74,13 +73,13 @@ module.exports = ({
     wrap(async (req, res) => {
       const role = String(req.query.role || '').trim().toUpperCase();
       const valid = ['ADMIN', 'STAFF', 'VETERINARIAN', 'OWNER'];
-      const filter = valid.includes(role) ? 'AND role = ?' : '';
-      const [rows] = await db.query(
+      const filter = valid.includes(role) ? 'AND role = $1' : '';
+      const result = await db.query(
         `SELECT user_id, full_name, email, phone, role
-         FROM users WHERE is_active = 1 ${filter} ORDER BY full_name`,
+         FROM users WHERE is_active = TRUE ${filter} ORDER BY full_name`,
         valid.includes(role) ? [role] : []
       );
-      res.json(rows);
+      res.json(result.rows);
     })
   );
 

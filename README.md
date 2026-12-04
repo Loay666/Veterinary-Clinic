@@ -1,8 +1,10 @@
 # Veterinary Clinic
 
-A small veterinary clinic web app: **one MySQL database**, **one Express backend**, and **two
+A small veterinary clinic web app: **one PostgreSQL database**, **one Express backend**, and **two
 role-based interfaces** (doctor/admin and pet owner). Plain HTML, CSS and JavaScript — no
 frameworks and no build step.
+
+Live demo: <https://veterinary-clinic-gilt.vercel.app>
 
 ## What it does
 
@@ -22,7 +24,7 @@ Everything is a **tab inside a dashboard**, not a separate page per action.
 ```text
 Veterinary-Clinic/
 ├── backend/
-│   └── backend.js                 the only backend file (Express + MySQL + sessions)
+│   └── backend.js                 the only backend file (Express + PostgreSQL + sessions)
 ├── features/
 │   ├── auth-pets/                 login/register + pets
 │   │   ├── auth.api.js
@@ -41,6 +43,7 @@ Veterinary-Clinic/
 │   └── style.css
 ├── api/
 │   └── index.js                   Vercel serverless entry (exports the app)
+├── public/                        empty static output used by Vercel
 ├── vercel.json                    Vercel routing / file bundling
 ├── SHARED/
 │   └── Database/
@@ -62,12 +65,21 @@ npm install
 
 ## 2. Create the database
 
+Any PostgreSQL server works (Neon, Supabase, Railway, Aiven, or a local install). Run the single
+schema file:
+
 ```bash
-mysql -u root -p < SHARED/Database/Migrations/000_create_full_schema.sql
+psql "$DATABASE_URL" -f SHARED/Database/Migrations/000_create_full_schema.sql
 ```
 
-The file creates the `veterinary_clinic_db` database, all tables and the demo data. It is safe to
-run again.
+The file creates all tables and the demo data. It is safe to run again.
+
+For a local PostgreSQL:
+
+```bash
+createdb veterinary_clinic_db
+psql -d veterinary_clinic_db -f SHARED/Database/Migrations/000_create_full_schema.sql
+```
 
 ## 3. Configure the connection
 
@@ -75,15 +87,24 @@ run again.
 cp .env.example .env
 ```
 
-Then edit `.env`:
+Then edit `.env` for a local database:
 
 ```ini
 PORT=5000
 DB_HOST=127.0.0.1
-DB_PORT=3306
+DB_PORT=5432
 DB_NAME=veterinary_clinic_db
-DB_USER=root
+DB_USER=postgres
 DB_PASSWORD=your_password
+SESSION_SECRET=a-long-random-string
+```
+
+Or set a single hosted connection string instead of the `DB_*` values:
+
+```ini
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+DB_SSL=true
+SESSION_SECRET=a-long-random-string
 ```
 
 ## 4. Run
@@ -96,26 +117,19 @@ Open <http://localhost:5000>.
 
 ## 5. Deploy on Vercel
 
-Vercel runs the Node app, but it does **not** provide MySQL. You need any hosted
-MySQL (Aiven, TiDB Cloud Serverless, Railway, PlanetScale, or your own server).
+The project is already configured for Vercel (`api/index.js` + `vercel.json`). Vercel does not
+host PostgreSQL itself, but its Marketplace offers **Neon Postgres** with a free plan:
 
-1. Create the hosted database and run the single schema against it:
+1. Import the repository in Vercel (or run `npx vercel link`).
+2. In the project, open **Storage** → **Create Database** → **Neon**, and connect it to the
+   project. Vercel adds `DATABASE_URL` automatically.
+3. Run the schema once against that database:
    ```bash
-   mysql -h YOUR_HOST -P 3306 -u YOUR_USER -p < SHARED/Database/Migrations/000_create_full_schema.sql
+   psql "$DATABASE_URL" -f SHARED/Database/Migrations/000_create_full_schema.sql
    ```
-2. Import this GitHub repository in Vercel (or run `npx vercel`).
-3. Add these Environment Variables in the Vercel project:
-   | Name | Value |
-   |---|---|
-   | `DATABASE_URL` | `mysql://user:password@host:3306/veterinary_clinic_db` |
-   | `DB_SSL` | `true` (most hosted MySQL providers require TLS) |
-   | `SESSION_SECRET` | a long random string |
-4. Deploy. `api/index.js` + `vercel.json` are already configured — every request
-   goes to the same Express app, and logins use signed stateless cookies so they
-   work across Vercel's serverless instances.
-
-> If your provider needs extra TLS settings, start from `DB_SSL=true`; set
-> `DB_SSL=false` only for a database that does not use SSL.
+4. Add `SESSION_SECRET` (a long random string) in **Settings → Environment Variables**.
+5. Deploy. Every request is rewritten to the Express app, logins use signed stateless cookies so
+   they work across serverless instances, and only `frontend/` + `*.ui.js` are served publicly.
 
 ## Demo credentials
 
@@ -131,27 +145,25 @@ These accounts are created by the seed section at the bottom of
 
 ### Where to change them
 
-In `000_create_full_schema.sql`, find the `INSERT INTO users` block and edit the plain password
-inside `SHA2(...)`:
+In `000_create_full_schema.sql`, find the `INSERT INTO users` block. Each row stores a SHA-256
+hex hash of `email:password`. Generate a new hash:
 
-```sql
-INSERT INTO users (user_id, full_name, email, password_hash, phone, role) VALUES
-  (1, 'Dr. Clinic Admin', 'admin@vetclinic.local',
-      SHA2(CONCAT('admin@vetclinic.local', ':admin123'), 256), '01000000001', 'ADMIN'),
-  ...
+```bash
+node -e "console.log(require('crypto').createHash('sha256').update('admin@vetclinic.local:NEW_PASSWORD').digest('hex'))"
 ```
 
-The email in the `CONCAT` and the email column must be identical. Run the SQL file again after
-editing it. New pet owners can also use **Create account** on the login page.
+Paste it into the matching `password_hash` value and run the SQL file again. The email in the hash
+and the email column must be identical (lowercase). New pet owners can also use **Create account**
+on the login page — the backend hashes their password automatically.
 
 > The password hash is demo-grade (`SHA-256` of `email:password`), not production security.
 
 ## How the app works
 
-- `backend/backend.js` creates the MySQL pool, reads the `.env` file, signs an HTTP-only session
-  cookie (no server-side session store) and mounts one router per feature.
-- Every change made in the UI goes through the API and is written to MySQL immediately — there is
-  no local storage or fake data.
+- `backend/backend.js` creates the PostgreSQL pool, reads the `.env` file, signs an HTTP-only
+  session cookie (no server-side session store) and mounts one router per feature.
+- Every change made in the UI goes through the API and is written to PostgreSQL immediately —
+  there is no local storage or fake data.
 - When the doctor sets an appointment to `COMPLETED`, a visit is created automatically, so it can
   be recorded and billed.
 - Creating an invoice sells medicines: stock is reduced and a `DISPENSE` movement is logged.

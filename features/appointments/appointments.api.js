@@ -21,10 +21,10 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
   };
 
   async function firstVet() {
-    const [rows] = await db.query(
-      "SELECT user_id FROM users WHERE role = 'VETERINARIAN' AND is_active = 1 ORDER BY user_id LIMIT 1"
+    const result = await db.query(
+      "SELECT user_id FROM users WHERE role = 'VETERINARIAN' AND is_active = TRUE ORDER BY user_id LIMIT 1"
     );
-    return rows[0] ? rows[0].user_id : null;
+    return result.rows[0] ? result.rows[0].user_id : null;
   }
 
   router.get(
@@ -32,11 +32,11 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
     requireAuth,
     wrap(async (req, res) => {
       const staff = isStaff(req.user);
-      const [rows] = await db.query(
-        `${SELECT} ${staff ? '' : 'WHERE p.owner_id = ?'} ORDER BY a.appointment_date DESC`,
+      const result = await db.query(
+        `${SELECT} ${staff ? '' : 'WHERE p.owner_id = $1'} ORDER BY a.appointment_date DESC`,
         staff ? [] : [req.user.user_id]
       );
-      res.json(rows);
+      res.json(result.rows);
     })
   );
 
@@ -47,8 +47,8 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
       const pet_id = Number(req.body.pet_id);
       if (!Number.isInteger(pet_id) || pet_id <= 0) throw fail(400, 'Choose a pet.');
 
-      const [pets] = await db.query('SELECT * FROM pets WHERE pet_id = ?', [pet_id]);
-      const pet = pets[0];
+      const pets = await db.query('SELECT * FROM pets WHERE pet_id = $1', [pet_id]);
+      const pet = pets.rows[0];
       if (!pet) throw fail(404, 'Pet not found.');
       if (!isStaff(req.user) && pet.owner_id !== req.user.user_id) {
         throw fail(403, 'That pet is not yours.');
@@ -67,10 +67,11 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
         (await firstVet()) ||
         req.user.user_id;
 
-      const [result] = await db.query(
+      const created = await db.query(
         `INSERT INTO appointments
            (pet_id, veterinarian_id, appointment_date, reason, status)
-         VALUES (?, ?, ?, ?, ?)`,
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING appointment_id`,
         [
           pet_id,
           veterinarian_id,
@@ -79,8 +80,10 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
           status,
         ]
       );
-      const [rows] = await db.query(`${SELECT} WHERE a.appointment_id = ?`, [result.insertId]);
-      res.status(201).json(rows[0]);
+      const result = await db.query(`${SELECT} WHERE a.appointment_id = $1`, [
+        created.rows[0].appointment_id,
+      ]);
+      res.status(201).json(result.rows[0]);
     })
   );
 
@@ -88,8 +91,8 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
     '/:id',
     requireAuth,
     wrap(async (req, res) => {
-      const [rows] = await db.query(`${SELECT} WHERE a.appointment_id = ?`, [req.params.id]);
-      const appointment = rows[0];
+      const found = await db.query(`${SELECT} WHERE a.appointment_id = $1`, [req.params.id]);
+      const appointment = found.rows[0];
       if (!appointment) throw fail(404, 'Appointment not found.');
 
       const staff = isStaff(req.user);
@@ -118,16 +121,17 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
 
       await db.query(
         `UPDATE appointments
-         SET appointment_date = ?, reason = ?, status = ?, veterinarian_id = ?
-         WHERE appointment_id = ?`,
+         SET appointment_date = $1, reason = $2, status = $3, veterinarian_id = $4
+         WHERE appointment_id = $5`,
         [appointment_date, reason, status, veterinarian_id, req.params.id]
       );
 
       // Completing an appointment with no visit creates one, ready for billing.
       if (status === 'COMPLETED' && !Number(appointment.has_visit)) {
         await db.query(
-          `INSERT IGNORE INTO visits (appointment_id, pet_id, veterinarian_id, visit_date, notes)
-           VALUES (?, ?, ?, NOW(), ?)`,
+          `INSERT INTO visits (appointment_id, pet_id, veterinarian_id, visit_date, notes)
+           VALUES ($1, $2, $3, NOW(), $4)
+           ON CONFLICT (appointment_id) DO NOTHING`,
           [
             appointment.appointment_id,
             appointment.pet_id,
@@ -137,8 +141,8 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
         );
       }
 
-      const [updated] = await db.query(`${SELECT} WHERE a.appointment_id = ?`, [req.params.id]);
-      res.json(updated[0]);
+      const updated = await db.query(`${SELECT} WHERE a.appointment_id = $1`, [req.params.id]);
+      res.json(updated.rows[0]);
     })
   );
 
