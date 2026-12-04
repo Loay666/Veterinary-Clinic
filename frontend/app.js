@@ -22,7 +22,7 @@ function fmtDate(value) {
   return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function toMysqlDate(value) {
+function toDbDateTime(value) {
   const text = String(value || '').trim().replace('T', ' ');
   if (!text) return '';
   return text.length === 16 ? text + ':00' : text;
@@ -192,7 +192,7 @@ window.api = api;
 window.esc = esc;
 window.money = money;
 window.fmtDate = fmtDate;
-window.toMysqlDate = toMysqlDate;
+window.toDbDateTime = toDbDateTime;
 window.toast = toast;
 window.openDialog = openDialog;
 window.showDetails = showDetails;

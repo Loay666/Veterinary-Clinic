@@ -18,7 +18,7 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
     LEFT JOIN users vet ON vet.user_id = v.veterinarian_id
     LEFT JOIN medical_records mr ON mr.visit_id = v.visit_id`;
 
-  const toMysqlDate = (value) => {
+  const toDbDateTime = (value) => {
     const text = String(value || '').trim().replace('T', ' ');
     if (!text) return '';
     return text.length === 16 ? text + ':00' : text;
@@ -60,7 +60,7 @@ module.exports = ({ db, wrap, fail, requireStaff }) => {
       }
 
       const veterinarian_id = Number(req.body.veterinarian_id) || req.user.user_id;
-      const visit_date = toMysqlDate(req.body.visit_date) || new Date();
+      const visit_date = toDbDateTime(req.body.visit_date) || new Date();
 
       const conn = await db.connect();
       try {

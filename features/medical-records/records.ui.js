@@ -112,7 +112,7 @@ FeatureUI.records = {
       form.onsubmit = async (event) => {
         event.preventDefault();
         const data = Object.fromEntries(new FormData(form));
-        data.visit_date = data.visit_date ? toMysqlDate(data.visit_date) : '';
+        data.visit_date = data.visit_date ? toDbDateTime(data.visit_date) : '';
         try {
           await api('/api/records', { method: 'POST', body: data });
           toast('Visit saved.');

@@ -102,7 +102,7 @@ FeatureUI.appointments = {
       form.onsubmit = async (event) => {
         event.preventDefault();
         const data = Object.fromEntries(new FormData(form));
-        data.appointment_date = toMysqlDate(data.appointment_date);
+        data.appointment_date = toDbDateTime(data.appointment_date);
         try {
           await api('/api/appointments', { method: 'POST', body: data });
           toast('Appointment booked.');

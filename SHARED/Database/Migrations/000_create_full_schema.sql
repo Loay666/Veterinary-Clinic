@@ -1,9 +1,8 @@
 -- =============================================================
 -- Veterinary Clinic - Complete Database Schema (PostgreSQL)
 -- =============================================================
--- Single database covering all 5 modules:
---   M1 User & Pet Management | M2 Appointments | M3 Medical Records
---   M4 Medicine Inventory    | M5 Billing & Payment
+-- Single database shared by every feature:
+--   auth-pets | appointments | medical-records | medicines | billing
 --
 -- Run it with:
 --   psql "$DATABASE_URL" -f SHARED/Database/Migrations/000_create_full_schema.sql
@@ -23,7 +22,7 @@
 -- =============================================================
 
 -- -------------------------------------------------------------
--- M1: USERS & PETS
+-- AUTH-PETS: USERS & PETS
 -- -------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS users (
@@ -62,7 +61,7 @@ CREATE TABLE IF NOT EXISTS pets (
 CREATE INDEX IF NOT EXISTS idx_pets_owner ON pets (owner_id);
 
 -- -------------------------------------------------------------
--- M2: APPOINTMENTS
+-- APPOINTMENTS
 -- -------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS appointments (
@@ -90,7 +89,7 @@ CREATE INDEX IF NOT EXISTS idx_appointments_pet ON appointments (pet_id);
 CREATE INDEX IF NOT EXISTS idx_appointments_vet ON appointments (veterinarian_id);
 
 -- -------------------------------------------------------------
--- M3: MEDICAL RECORDS
+-- MEDICAL RECORDS
 -- -------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS visits (
@@ -177,7 +176,7 @@ CREATE INDEX IF NOT EXISTS idx_treatments_visit ON treatments (visit_id);
 CREATE INDEX IF NOT EXISTS idx_treatments_medicine ON treatments (medicine_id);
 
 -- -------------------------------------------------------------
--- M4: MEDICINE TRANSACTIONS
+-- MEDICINES: TRANSACTIONS
 -- -------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS medicine_transactions (
@@ -204,7 +203,7 @@ CREATE INDEX IF NOT EXISTS idx_medtx_date ON medicine_transactions (transaction_
 CREATE INDEX IF NOT EXISTS idx_medtx_medicine ON medicine_transactions (medicine_id);
 
 -- -------------------------------------------------------------
--- M5: BILLING & PAYMENT
+-- BILLING & PAYMENT
 -- -------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS services (

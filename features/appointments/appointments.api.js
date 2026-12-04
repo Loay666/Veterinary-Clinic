@@ -14,7 +14,7 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
     JOIN users o ON o.user_id = p.owner_id
     LEFT JOIN users v ON v.user_id = a.veterinarian_id`;
 
-  const toMysqlDate = (value) => {
+  const toDbDateTime = (value) => {
     const text = String(value || '').trim().replace('T', ' ');
     if (!text) return '';
     return text.length === 16 ? text + ':00' : text;
@@ -54,7 +54,7 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
         throw fail(403, 'That pet is not yours.');
       }
 
-      const appointment_date = toMysqlDate(req.body.appointment_date);
+      const appointment_date = toDbDateTime(req.body.appointment_date);
       if (!appointment_date) throw fail(400, 'Choose an appointment date and time.');
 
       const staff = isStaff(req.user);
@@ -110,7 +110,7 @@ module.exports = ({ db, wrap, fail, requireAuth, isStaff }) => {
       }
 
       const appointment_date = req.body.appointment_date
-        ? toMysqlDate(req.body.appointment_date)
+        ? toDbDateTime(req.body.appointment_date)
         : appointment.appointment_date;
       const reason =
         req.body.reason !== undefined ? String(req.body.reason).trim() || null : appointment.reason;
