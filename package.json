@@ -5,7 +5,9 @@
   "description": "Veterinary Clinic - simple medicine inventory (HTML/CSS/JS + Express + MySQL)",
   "scripts": {
     "start": "node M4-Medicine-Inventory/server.js",
-    "dev": "node --watch M4-Medicine-Inventory/server.js"
+    "dev": "node --watch M4-Medicine-Inventory/server.js",
+    "start:m5": "node M5-Billing-Payment/server.js",
+    "dev:m5": "node --watch M5-Billing-Payment/server.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

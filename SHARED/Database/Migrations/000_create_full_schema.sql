@@ -275,12 +275,15 @@ CREATE TABLE IF NOT EXISTS invoice_items (
     CONSTRAINT fk_invoice_items_invoice
         FOREIGN KEY (invoice_id) REFERENCES invoices (invoice_id)
         ON UPDATE CASCADE,
+    -- NOTE: ON UPDATE RESTRICT (not CASCADE) is required on MySQL 8.0: a column
+    -- used in a CHECK constraint (ck_invoice_items_reference) cannot participate
+    -- in an FK referential action. IDs are never updated, so RESTRICT is safe.
     CONSTRAINT fk_invoice_items_service
         FOREIGN KEY (service_id) REFERENCES services (service_id)
-        ON UPDATE CASCADE,
+        ON UPDATE RESTRICT,
     CONSTRAINT fk_invoice_items_medicine
         FOREIGN KEY (medicine_id) REFERENCES medicines (medicine_id)
-        ON UPDATE CASCADE,
+        ON UPDATE RESTRICT,
     CONSTRAINT ck_invoice_items_type CHECK (item_type IN ('SERVICE', 'MEDICINE')),
     CONSTRAINT ck_invoice_items_amounts CHECK (
         quantity > 0 AND unit_price >= 0 AND line_total >= 0
