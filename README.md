@@ -48,7 +48,6 @@ Veterinary-Clinic/
 ├── SHARED/
 │   └── Database/
 │       ├── Migrations/000_create_full_schema.sql   ← the only database file
-│       └── README.md
 ├── .env.example
 ├── package.json
 └── README.md
