@@ -1,2 +1,0 @@
-# Intentionally empty: Vercel serves only this folder as static output.
-# All real requests are rewritten to the Express app in api/index.js.
