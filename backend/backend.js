@@ -1,6 +1,5 @@
 // Veterinary Clinic - the only backend file.
 // Express + PostgreSQL pool + signed session cookie + all feature routers.
-// Local:  npm start   ->  http://localhost:5000
 // Vercel: api/index.js exports this app (no listen needed).
 const path = require('path');
 const crypto = require('crypto');
@@ -12,14 +11,11 @@ const app = express();
 app.use(express.json());
 
 // Keep DATE / TIMESTAMP values as plain strings (same behaviour as before),
-// so the API returns "2026-12-05 10:00:00" and the browser shows local time.
 types.setTypeParser(1082, (value) => value); // date
 types.setTypeParser(1114, (value) => value); // timestamp without time zone
 types.setTypeParser(1184, (value) => value); // timestamp with time zone
 
-// ---- Database connection ---------------------------------------------------
-// Locally: PG* / DB_* variables from .env.
-// Hosted (Vercel): set DATABASE_URL to a postgres://... connection string.
+//  Database connection 
 function databaseConfig() {
   const url = process.env.DATABASE_URL || process.env.DB_URL;
   const useSsl = url ? process.env.DB_SSL !== 'false' : process.env.DB_SSL === 'true';
@@ -164,7 +160,7 @@ const ctx = {
   hashPassword,
 };
 
-// ---- Feature routers -------------------------------------------------------
+//  Feature routers 
 app.use('/api/auth', require('../features/auth-pets/auth.api')(ctx));
 app.use('/api/pets', require('../features/auth-pets/pets.api')(ctx));
 app.use('/api/appointments', require('../features/appointments/appointments.api')(ctx));
@@ -172,8 +168,7 @@ app.use('/api/records', require('../features/medical-records/records.api')(ctx))
 app.use('/api/medicines', require('../features/medicines/medicines.api')(ctx));
 app.use('/api/billing', require('../features/billing/billing.api')(ctx));
 
-// ---- Static files ----------------------------------------------------------
-// Locally the repo root is next to backend/; on Vercel the included files are
+//  Static files 
 // resolved from the function's working directory.
 const fs = require('fs');
 const LOCAL_ROOT = path.join(__dirname, '..');
